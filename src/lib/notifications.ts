@@ -2,6 +2,8 @@ import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
+import { getAccessToken } from "./auth";
+import { firstPageCache } from "./firstPageCache";
 import { api } from "./api";
 
 export type Notice = {
@@ -17,11 +19,18 @@ export type Notice = {
 
 export type Inbox = { items: Notice[]; unread: number; next: number | null };
 
-export function loadInbox(signal?: AbortSignal, before?: number) {
-  return api<Inbox>(
-    "/api/notifications" + (before ? `?before=${before}` : ""),
-    { signal },
-  );
+const firstPage = firstPageCache((token) =>
+  api<Inbox>("/api/notifications", {
+    headers: { Authorization: `Bearer ${token}` },
+  }),
+);
+
+export async function loadInbox(signal?: AbortSignal, before?: number, force = false) {
+  if (before) return api<Inbox>(`/api/notifications?before=${before}`, { signal });
+  const token = await getAccessToken();
+  if (!token || signal?.aborted) throw new Error("Inbox unavailable.");
+  // A screen losing focus must not cancel the request shared with the badge.
+  return firstPage.load(token, force);
 }
 
 // ---- Push notifications ----
@@ -66,8 +75,10 @@ export const removePushToken = (token: string) =>
     body: JSON.stringify({ token }),
   });
 
-export const markRead = (id: number) =>
-  api("/api/notifications", {
+export async function markRead(id: number) {
+  await api("/api/notifications", {
     method: "PATCH",
     body: JSON.stringify({ id }),
   });
+  firstPage.clear();
+}
