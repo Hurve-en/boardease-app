@@ -1,5 +1,6 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
+import { AppState } from "react-native";
 import { loadInbox } from "@/lib/notifications";
 import { TabItem } from "./TabItem";
 
@@ -8,6 +9,7 @@ export function InboxTab() {
   useFocusEffect(useCallback(() => {
     const controller = new AbortController();
     async function refresh() {
+      if (AppState.currentState === "background" || AppState.currentState === "inactive") return;
       try {
         const page = await loadInbox(controller.signal);
         if (!controller.signal.aborted) setUnread(page.unread);
