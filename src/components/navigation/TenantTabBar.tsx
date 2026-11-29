@@ -14,7 +14,7 @@ export function TenantTabBar({
   active,
   hidden = false,
 }: {
-  active: "home" | "history" | "account";
+  active: "home" | "history" | "account" | "notifications";
   hidden?: boolean;
 }) {
   return (
@@ -38,7 +38,7 @@ export function TenantTabBar({
             }}
           />
         ))}
-        <InboxTab />
+        <InboxTab selected={active === "notifications"} />
       </View>
     </SafeAreaView>
   );
