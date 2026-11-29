@@ -62,9 +62,7 @@ export default function AccountScreen() {
   const sendingEmail = useRef(false);
   const signingOut = useRef(false);
   const [draftPhone, setDraftPhone] = useState<string | null>(null);
-  const [savingPhone, setSavingPhone] = useState(false);
   const [phoneError, setPhoneError] = useState("");
-  const phoneSaving = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -104,56 +102,44 @@ export default function AccountScreen() {
     };
   }, [attempt]);
 
-  async function saveName() {
+  async function saveAccountDetails() {
     const name = draftName?.trim();
     if (!name) { setNameError("Enter your display name."); return; }
-    if (saving.current) return;
-    saving.current = true;
-    setSavingName(true);
-    setNameError("");
-    try {
-      const saved = await saveProfileName(name);
-      setData(account => account && {...account, profile: {...account.profile, name: saved}});
-      setDraftName(null);
-    } catch (error) {
-      setNameError(error instanceof AccountSessionError ? error.message : "Couldn’t save your display name. Please try again.");
-    } finally {
-      saving.current = false;
-      setSavingName(false);
-    }
-  }
-
-  async function savePhone() {
     const phone = draftPhone?.trim() ?? "";
     const digits = phone.replace(/\D/g, "");
-
     if (!/^\+?[0-9 ()-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
       setPhoneError("Enter a valid phone number.");
       return;
     }
-    if (phoneSaving.current) return;
-
-    phoneSaving.current = true;
-    setSavingPhone(true);
+    if (saving.current) return;
+    saving.current = true;
+    setSavingName(true);
+    setNameError("");
     setPhoneError("");
-
     try {
-      const savedPhone = await saveProfilePhone(phone);
-      setData(account =>
-        account
-          ? { ...account, profile: { ...account.profile, phone: savedPhone }}
-          : account,
-      );
+      if (name !== data?.profile.name) {
+        try {
+          const savedName = await saveProfileName(name);
+          setData(account => account && {...account, profile: {...account.profile, name: savedName}});
+        } catch (error) {
+          setNameError(error instanceof AccountSessionError ? error.message : "Couldn’t save your display name. Please try again.");
+          return;
+        }
+      }
+      if (phone !== data?.profile.phone) {
+        try {
+          const savedPhone = await saveProfilePhone(phone);
+          setData(account => account && {...account, profile: {...account.profile, phone: savedPhone}});
+        } catch (error) {
+          setPhoneError(error instanceof AccountSessionError ? error.message : "Couldn’t save your phone number. Please try again.");
+          return;
+        }
+      }
+      setDraftName(null);
       setDraftPhone(null);
-    } catch (error) {
-      setPhoneError(
-        error instanceof Error
-          ? error.message
-          : "Couldn’t save your phone number. Please try again.",
-      );
     } finally {
-      phoneSaving.current = false;
-      setSavingPhone(false);
+      saving.current = false;
+      setSavingName(false);
     }
   }
 
@@ -208,7 +194,7 @@ export default function AccountScreen() {
   }
   const contacts = ownerContacts(data?.owner ?? null);
   const avatar = data ? initials(data.profile.name) : "";
-  const disabled = busy || passwordBusy || savingName || savingPhone || emailBusy || draftName !== null || draftPhone !== null;
+  const disabled = busy || passwordBusy || savingName || emailBusy || draftName !== null || draftPhone !== null;
 
   if (!fontsLoaded && !fontError)
     return (
@@ -285,62 +271,17 @@ export default function AccountScreen() {
                   <Text selectable style={styles.body}>
                     {data.profile.email}
                   </Text>
+                  <Text selectable style={styles.body}>
+                    {data.profile.phone ?? "No phone number added"}
+                  </Text>
                 </View>
-              </View>
-              <View style={styles.phoneSection}>
-                <Text style={styles.cardTitle}>Phone number</Text>
-
-                {draftPhone === null ? (
-                  <>
-                    <Text style={styles.body}>
-                      {data.profile.phone ?? "No phone number added"}
-                    </Text>
-                    <Action
-                      label="Edit phone number"
-                      disabled={disabled || loading || showPassword || emailDraft !== null}
-                      onPress={() => {
-                        setPhoneError("");
-                        setDraftPhone(data.profile.phone ?? "");
-                      }}
-                    />
-                  </>
-                ) : (
-                  <View style={styles.phoneForm}>
-                    <TextInput
-                      accessibilityLabel="Phone number"
-                      style={styles.nameInput}
-                      value={draftPhone}
-                      onChangeText={setDraftPhone}
-                      maxLength={20}
-                      editable={!savingPhone}
-                      keyboardType="phone-pad"
-                      autoComplete="tel"
-                    />
-                    {phoneError ? (
-                      <Text accessibilityRole="alert" style={styles.actionError}>
-                        {phoneError}
-                      </Text>
-                    ) : null}
-                    <Action
-                      label={savingPhone ? "Saving…" : "Save phone number"}
-                      disabled={savingPhone}
-                      onPress={savePhone}
-                    />
-                    <Action
-                      label="Cancel"
-                      disabled={savingPhone}
-                      onPress={() => {
-                        setDraftPhone(null);
-                        setPhoneError("");
-                      }}
-                    />
-                  </View>
-                )}
               </View>
               {draftName === null ? (
                 <Action label="Edit account" disabled={disabled || loading || showPassword || emailDraft !== null} onPress={() => {
                   setNameError("");
+                  setPhoneError("");
                   setDraftName(data.profile.name);
+                  setDraftPhone(data.profile.phone ?? "");
                 }} />
               ) : (
                 <View style={styles.card}>
@@ -349,8 +290,13 @@ export default function AccountScreen() {
                     value={draftName} onChangeText={setDraftName} maxLength={120}
                     editable={!savingName} autoCapitalize="words" />
                   {nameError ? <Text accessibilityRole="alert" style={styles.actionError}>{nameError}</Text> : null}
-                  <Action label={savingName ? "Saving…" : "Save changes"} disabled={savingName} onPress={saveName} />
-                  <Action label="Cancel" disabled={savingName} onPress={() => setDraftName(null)} />
+                  <Text style={styles.cardTitle}>Phone number</Text>
+                  <TextInput accessibilityLabel="Phone number" style={styles.nameInput}
+                    value={draftPhone ?? ""} onChangeText={setDraftPhone} maxLength={20}
+                    editable={!savingName} keyboardType="phone-pad" autoComplete="tel" />
+                  {phoneError ? <Text accessibilityRole="alert" style={styles.actionError}>{phoneError}</Text> : null}
+                  <Action label={savingName ? "Saving…" : "Save changes"} disabled={savingName} onPress={saveAccountDetails} />
+                  <Action label="Cancel" disabled={savingName} onPress={() => { setDraftName(null); setDraftPhone(null); setNameError(""); setPhoneError(""); }} />
                 </View>
               )}
               <Text accessibilityRole="header" style={styles.sectionTitle}>
@@ -587,18 +533,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-  },
-  phoneSection: {
-    marginTop: 12,
-    padding: 14,
-    backgroundColor: c.white,
-    borderWidth: 1,
-    borderColor: c.border,
-    borderRadius: radius.card,
-    gap: 10,
-  },
-  phoneForm: {
-    gap: 10,
   },
   avatar: {
     width: 48,
