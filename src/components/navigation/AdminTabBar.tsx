@@ -57,7 +57,7 @@ export function AdminTabBar({
               active !== "payments" && router.replace("/admin-payments")
             }
           />
-          <InboxTab />
+          <InboxTab selected={active === "notifications"} />
           <TabItem
             role="button"
             label={signingOut ? "Signing out…" : "Sign out"}

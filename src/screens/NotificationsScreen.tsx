@@ -1,4 +1,5 @@
 import { AdminScreenHeader } from "@/components/navigation/AdminScreenHeader";
+import { TenantTabBar } from "@/components/navigation/TenantTabBar";
 import { AdminTabBar } from "@/components/navigation/AdminTabBar";
 import { palette, radius } from "@/constants/theme";
 import {
@@ -334,7 +335,8 @@ export default function NotificationsScreen() {
         <View style={styles.flex} />
       )}
 
-      {isAdmin ? <AdminTabBar active="payments" /> : null}
+      {isAdmin === true && <AdminTabBar active="notifications" />}
+      {isAdmin === false && <TenantTabBar active="notifications" />}
     </SafeAreaView>
   );
 }

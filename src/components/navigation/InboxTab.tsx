@@ -4,7 +4,7 @@ import { AppState } from "react-native";
 import { loadInbox } from "@/lib/notifications";
 import { TabItem } from "./TabItem";
 
-export function InboxTab() {
+export function InboxTab({ selected }: { selected: boolean }) {
   const [unread, setUnread] = useState(0);
   useFocusEffect(useCallback(() => {
     const controller = new AbortController();
@@ -19,6 +19,15 @@ export function InboxTab() {
     const timer = setInterval(refresh, 60000);
     return () => { clearInterval(timer); controller.abort(); };
   }, []));
-  return <TabItem label={unread ? `Inbox (${unread})` : "Inbox"} icon="notifications-outline"
-    onPress={() => router.push("/notifications")} />;
+  return (
+    <TabItem
+      label={unread ? `Inbox (${unread})` : "Inbox"}
+      icon="notifications-outline"
+      activeIcon="notifications"
+      selected={selected}
+      onPress={() => {
+        if (!selected) router.push("/notifications");
+      }}
+    />
+  );
 }
