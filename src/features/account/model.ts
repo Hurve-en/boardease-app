@@ -1,5 +1,5 @@
 export type TenantAccount = {
-  profile: { name: string; email: string };
+  profile: { name: string; email: string; phone: string | null };
   tenancy: { roomNumber: string | null; boardingHouseName: string | null } | null;
   owner: { name: string | null; phone: string | null; email: string | null } | null;
 };
@@ -22,7 +22,7 @@ export function parseAccount(value: unknown): TenantAccount {
   const tenancy = account.tenancy === null ? null : object(account.tenancy);
   const owner = account.owner === null ? null : object(account.owner);
   return {
-    profile: { name: text(profile.name), email: text(profile.email) },
+    profile: { name: text(profile.name), email: text(profile.email), phone: profile.phone === null ? null : text(profile.phone) },
     tenancy: tenancy ? { roomNumber: optionalText(tenancy.roomNumber), boardingHouseName: optionalText(tenancy.boardingHouseName) } : null,
     owner: owner ? { name: optionalText(owner.name), phone: optionalText(owner.phone), email: optionalText(owner.email) } : null,
   };

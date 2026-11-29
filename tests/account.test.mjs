@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import { parseAccount, ownerContacts, passwordProblem } from '../src/features/account/model.ts';
 
-const account = { profile: {name:'Maya Santos',email:'maya@example.test'}, tenancy: {roomNumber:'101',boardingHouseName:null},owner:null };
+const account = { profile: {name:'Maya Santos',email:'maya@example.test',phone:'+63 917 123 4567'}, tenancy: {roomNumber:'101',boardingHouseName:null},owner:null };
 function moduleAt(file, dependencies, globals = {}) {
   const exports = {};
   const source = readFileSync(new URL(file, import.meta.url), 'utf8');
@@ -60,6 +60,26 @@ test('account failures are not replaced with invented data', async () => {
       {process:{env:{EXPO_PUBLIC_API_URL:'http://backend.test'}}, fetch:async()=>response});
     await assert.rejects(api.fetchAccount(new AbortController().signal));
   }
+});
+
+test('account adapter sends phone updates in the API contract shape and confirms the saved value', async () => {
+  const calls = [];
+  const api = moduleAt('../src/features/account/api.ts', {
+    '@/lib/auth': {getAccessToken:async()=> 'token'}, './model': {parseAccount},
+  }, {
+    process:{env:{EXPO_PUBLIC_API_URL:'http://backend.test'}},
+    AbortController,
+    setTimeout, clearTimeout,
+    fetch:async(url, options) => {
+      calls.push({url, options});
+      return Response.json({phone:'+639171234567'});
+    },
+  });
+
+  assert.equal(await api.saveProfilePhone('+639171234567'), '+639171234567');
+  assert.equal(calls[0].url, 'http://backend.test/api/tenant/account');
+  assert.equal(calls[0].options.method, 'PATCH');
+  assert.deepEqual(JSON.parse(calls[0].options.body), {phone:'+639171234567'});
 });
 
 test('password change verifies the authenticated identity before updating, and preserves failures', async () => {
