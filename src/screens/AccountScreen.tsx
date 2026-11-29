@@ -1,9 +1,11 @@
+import LogoMark from "@/components/auth/LogoMark";
 import { TenantTabBar } from "@/components/navigation/TenantTabBar";
-import { AccountSessionError, fetchAccount, saveProfileName } from "@/features/account/api";
-import { requestEmailChange } from "@/features/account/email";
-import { SecurityForm, securityStyles } from "@/features/account/SecurityForm";
+import { fonts, palette, radius } from "@/constants/theme";
+import { AccountSessionError, fetchAccount, saveProfileName, saveProfilePhone } from "@/features/account/api";
 import { ChangePasswordForm } from "@/features/account/ChangePasswordForm";
+import { requestEmailChange } from "@/features/account/email";
 import { ownerContacts, type TenantAccount } from "@/features/account/model";
+import { SecurityForm, securityStyles } from "@/features/account/SecurityForm";
 import { HistoryIcon } from "@/features/billing-history/HistoryIcon";
 import { initials } from "@/features/billing-history/model";
 import {
@@ -16,8 +18,6 @@ import {
   Inter_700Bold,
   useFonts,
 } from "@expo-google-fonts/inter";
-import LogoMark from "@/components/auth/LogoMark";
-import { fonts, palette, radius } from "@/constants/theme";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -61,6 +61,10 @@ export default function AccountScreen() {
   const [requestedEmail, setRequestedEmail] = useState("");
   const sendingEmail = useRef(false);
   const signingOut = useRef(false);
+  const [draftPhone, setDraftPhone] = useState<string | null>(null);
+  const [savingPhone, setSavingPhone] = useState(false);
+  const [phoneError, setPhoneError] = useState("");
+  const phoneSaving = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -119,6 +123,40 @@ export default function AccountScreen() {
     }
   }
 
+  async function savePhone() {
+    const phone = draftPhone?.trim() ?? "";
+    const digits = phone.replace(/\D/g, "");
+
+    if (!/^\+?[0-9 ()-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
+      setPhoneError("Enter a valid phone number.");
+      return;
+    }
+    if (phoneSaving.current) return;
+
+    phoneSaving.current = true;
+    setSavingPhone(true);
+    setPhoneError("");
+
+    try {
+      const savedPhone = await saveProfilePhone(phone);
+      setData(account =>
+        account
+          ? { ...account, profile: { ...account.profile, phone: savedPhone }}
+          : account,
+      );
+      setDraftPhone(null);
+    } catch (error) {
+      setPhoneError(
+        error instanceof Error
+          ? error.message
+          : "Couldn’t save your phone number. Please try again.",
+      );
+    } finally {
+      phoneSaving.current = false;
+      setSavingPhone(false);
+    }
+  }
+
   async function submitEmail() {
     if (!data || emailDraft === null || sendingEmail.current) return;
     sendingEmail.current = true;
@@ -162,7 +200,7 @@ export default function AccountScreen() {
     }
   }
   function refresh() {
-    if (!loading && !passwordBusy && !busy && draftName === null && emailDraft === null) {
+    if (!loading && !passwordBusy && !busy && draftName === null && draftPhone === null && emailDraft === null) {
       setLoading(true);
       setLoadError("");
       setAttempt((value) => value + 1);
@@ -170,7 +208,7 @@ export default function AccountScreen() {
   }
   const contacts = ownerContacts(data?.owner ?? null);
   const avatar = data ? initials(data.profile.name) : "";
-  const disabled = busy || passwordBusy || savingName || emailBusy;
+  const disabled = busy || passwordBusy || savingName || savingPhone || emailBusy || draftName !== null || draftPhone !== null;
 
   if (!fontsLoaded && !fontError)
     return (
@@ -248,6 +286,56 @@ export default function AccountScreen() {
                     {data.profile.email}
                   </Text>
                 </View>
+              </View>
+              <View style={styles.phoneSection}>
+                <Text style={styles.cardTitle}>Phone number</Text>
+
+                {draftPhone === null ? (
+                  <>
+                    <Text style={styles.body}>
+                      {data.profile.phone ?? "No phone number added"}
+                    </Text>
+                    <Action
+                      label="Edit phone number"
+                      disabled={disabled || loading || showPassword || emailDraft !== null}
+                      onPress={() => {
+                        setPhoneError("");
+                        setDraftPhone(data.profile.phone ?? "");
+                      }}
+                    />
+                  </>
+                ) : (
+                  <View style={styles.phoneForm}>
+                    <TextInput
+                      accessibilityLabel="Phone number"
+                      style={styles.nameInput}
+                      value={draftPhone}
+                      onChangeText={setDraftPhone}
+                      maxLength={20}
+                      editable={!savingPhone}
+                      keyboardType="phone-pad"
+                      autoComplete="tel"
+                    />
+                    {phoneError ? (
+                      <Text accessibilityRole="alert" style={styles.actionError}>
+                        {phoneError}
+                      </Text>
+                    ) : null}
+                    <Action
+                      label={savingPhone ? "Saving…" : "Save phone number"}
+                      disabled={savingPhone}
+                      onPress={savePhone}
+                    />
+                    <Action
+                      label="Cancel"
+                      disabled={savingPhone}
+                      onPress={() => {
+                        setDraftPhone(null);
+                        setPhoneError("");
+                      }}
+                    />
+                  </View>
+                )}
               </View>
               {draftName === null ? (
                 <Action label="Edit account" disabled={disabled || loading || showPassword || emailDraft !== null} onPress={() => {
@@ -334,7 +422,7 @@ export default function AccountScreen() {
           </Text>
           {data && (
             <Action label="Change email" chevron expanded={emailDraft !== null}
-              disabled={disabled || loading || showPassword || draftName !== null}
+              disabled={disabled || loading || showPassword || draftName !== null || draftPhone !== null}
               onPress={() => { setEmailError(""); setEmailDraft(value => value === null ? "" : null); }} />
           )}
           {data && emailDraft !== null && (
@@ -360,7 +448,7 @@ export default function AccountScreen() {
             <Action
               label="Change password"
               chevron
-              disabled={disabled || sessionExpired || loading || draftName !== null || emailDraft !== null}
+              disabled={disabled || sessionExpired || loading || draftName !== null || draftPhone !== null || emailDraft !== null}
               expanded={showPassword}
               onPress={() => {
                 setShowPassword((value) => !value);
@@ -397,7 +485,7 @@ export default function AccountScreen() {
           {Platform.OS === "web" && data ? (
             <Pressable
               accessibilityRole="button"
-              disabled={disabled || loading || draftName !== null || emailDraft !== null}
+              disabled={disabled || loading || draftName !== null || draftPhone !== null || emailDraft !== null}
               onPress={refresh}
               style={styles.refresh}
             >
@@ -499,6 +587,18 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
+  },
+  phoneSection: {
+    marginTop: 12,
+    padding: 14,
+    backgroundColor: c.white,
+    borderWidth: 1,
+    borderColor: c.border,
+    borderRadius: radius.card,
+    gap: 10,
+  },
+  phoneForm: {
+    gap: 10,
   },
   avatar: {
     width: 48,
