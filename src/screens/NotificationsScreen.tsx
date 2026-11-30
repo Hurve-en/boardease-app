@@ -1,4 +1,5 @@
 import { AdminScreenHeader } from "@/components/navigation/AdminScreenHeader";
+import { TenantTabBar } from "@/components/navigation/TenantTabBar";
 import { AdminTabBar } from "@/components/navigation/AdminTabBar";
 import { palette, radius } from "@/constants/theme";
 import {
@@ -91,12 +92,12 @@ export default function NotificationsScreen() {
     };
   }, []);
 
-  const refresh = useCallback(() => {
+  const refresh = useCallback((force = true) => {
     activeRequest.current?.abort();
     const controller = new AbortController();
     activeRequest.current = controller;
     setRefreshing(true);
-    loadInbox(controller.signal)
+    loadInbox(controller.signal, undefined, force)
       .then((result) => {
         if (controller.signal.aborted) return;
         setPage(result);
@@ -113,17 +114,15 @@ export default function NotificationsScreen() {
   // Reload every time the screen comes into focus
   useFocusEffect(
     useCallback(() => {
-      refresh();
-      return () => activeRequest.current?.abort();
+      refresh(false);
+      const subscription = Platform.OS === "web" ? undefined :
+        Notifications.addNotificationReceivedListener(() => refresh());
+      return () => {
+        subscription?.remove();
+        activeRequest.current?.abort();
+      };
     }, [refresh]),
   );
-
-  // Reload when a push arrives while this screen is open
-  useEffect(() => {
-    if (Platform.OS === "web") return;
-    const sub = Notifications.addNotificationReceivedListener(() => refresh());
-    return () => sub.remove();
-  }, [refresh]);
 
   function open(item: Notice) {
     // Mark as read on screen right away, and tell the server in the background
@@ -242,7 +241,7 @@ export default function NotificationsScreen() {
           <Text accessibilityRole="alert" style={styles.error}>
             {error}
           </Text>
-          <Pressable onPress={refresh} style={styles.retry}>
+          <Pressable onPress={() => refresh()} style={styles.retry}>
             <Text style={styles.retryText}>Try again</Text>
           </Pressable>
         </View>
@@ -336,7 +335,8 @@ export default function NotificationsScreen() {
         <View style={styles.flex} />
       )}
 
-      {isAdmin ? <AdminTabBar active="payments" /> : null}
+      {isAdmin === true && <AdminTabBar active="notifications" />}
+      {isAdmin === false && <TenantTabBar active="notifications" />}
     </SafeAreaView>
   );
 }

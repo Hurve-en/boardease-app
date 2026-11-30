@@ -1,7 +1,10 @@
-import { fonts, palette } from "@/constants/theme";
+import AuthHeader from "@/components/auth/AuthHeader";
 import Notice from "@/components/ui/Notice";
-import { supabase } from "@/lib/supabase";
+import PrimaryButton from "@/components/ui/PrimaryButton";
+import TextField from "@/components/ui/TextField";
+import { fonts, palette } from "@/constants/theme";
 import { signIn } from "@/lib/auth";
+import { supabase } from "@/lib/supabase";
 import { Link, router } from "expo-router";
 import { useState } from "react";
 import {
@@ -11,9 +14,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import AuthHeader from "@/components/auth/AuthHeader";
-import PrimaryButton from "@/components/ui/PrimaryButton";
-import TextField from "@/components/ui/TextField";
 
 export default function RegisterScreen() {
   const [name, setName] = useState("");
@@ -24,13 +24,23 @@ export default function RegisterScreen() {
   const [problem, setProblem] = useState("");
   const [notice, setNotice] = useState("");
   const [created, setCreated] = useState(false);
+  const [contactNumber, setContactNumber] = useState("");
 
   async function submit() {
+
     if (busy) return;
     if (created) {
       router.replace("/login");
       return;
     }
+
+    const normalizedContact = contactNumber.trim();
+
+    if (!/^09\d{9}$/.test(normalizedContact)) {
+      setProblem("Enter a valid contact number (09XXXXXXXXX).");
+      return;
+    }
+
     setProblem("");
     setNotice("");
 
@@ -57,7 +67,7 @@ export default function RegisterScreen() {
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { name: name.trim() } },
+        options: { data: { name: name.trim(), phone: normalizedContact, } },
       });
 
       if (error) {
@@ -117,6 +127,14 @@ export default function RegisterScreen() {
               autoCapitalize="none"
               autoComplete="email"
               placeholder="you@email.com"
+            />
+            <TextField
+              label="Contact number"
+              value={contactNumber}
+              onChangeText={setContactNumber}
+              keyboardType="phone-pad"
+              autoComplete="tel"
+              placeholder="Your contact number"
             />
             <TextField
               label="Password"

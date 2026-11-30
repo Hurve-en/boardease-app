@@ -1,9 +1,11 @@
+import LogoMark from "@/components/auth/LogoMark";
 import { TenantTabBar } from "@/components/navigation/TenantTabBar";
-import { AccountSessionError, fetchAccount, saveProfileName } from "@/features/account/api";
-import { requestEmailChange } from "@/features/account/email";
-import { SecurityForm, securityStyles } from "@/features/account/SecurityForm";
+import { fonts, palette, radius } from "@/constants/theme";
+import { AccountSessionError, fetchAccount, saveProfileName, saveProfilePhone } from "@/features/account/api";
 import { ChangePasswordForm } from "@/features/account/ChangePasswordForm";
+import { requestEmailChange } from "@/features/account/email";
 import { ownerContacts, type TenantAccount } from "@/features/account/model";
+import { SecurityForm, securityStyles } from "@/features/account/SecurityForm";
 import { HistoryIcon } from "@/features/billing-history/HistoryIcon";
 import { initials } from "@/features/billing-history/model";
 import {
@@ -16,8 +18,6 @@ import {
   Inter_700Bold,
   useFonts,
 } from "@expo-google-fonts/inter";
-import LogoMark from "@/components/auth/LogoMark";
-import { fonts, palette, radius } from "@/constants/theme";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -61,6 +61,8 @@ export default function AccountScreen() {
   const [requestedEmail, setRequestedEmail] = useState("");
   const sendingEmail = useRef(false);
   const signingOut = useRef(false);
+  const [draftPhone, setDraftPhone] = useState<string | null>(null);
+  const [phoneError, setPhoneError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -100,19 +102,41 @@ export default function AccountScreen() {
     };
   }, [attempt]);
 
-  async function saveName() {
+  async function saveAccountDetails() {
     const name = draftName?.trim();
     if (!name) { setNameError("Enter your display name."); return; }
+    const phone = draftPhone?.trim() ?? "";
+    const digits = phone.replace(/\D/g, "");
+    if (!/^\+?[0-9 ()-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
+      setPhoneError("Enter a valid phone number.");
+      return;
+    }
     if (saving.current) return;
     saving.current = true;
     setSavingName(true);
     setNameError("");
+    setPhoneError("");
     try {
-      const saved = await saveProfileName(name);
-      setData(account => account && {...account, profile: {...account.profile, name: saved}});
+      if (name !== data?.profile.name) {
+        try {
+          const savedName = await saveProfileName(name);
+          setData(account => account && {...account, profile: {...account.profile, name: savedName}});
+        } catch (error) {
+          setNameError(error instanceof AccountSessionError ? error.message : "Couldn’t save your display name. Please try again.");
+          return;
+        }
+      }
+      if (phone !== data?.profile.phone) {
+        try {
+          const savedPhone = await saveProfilePhone(phone);
+          setData(account => account && {...account, profile: {...account.profile, phone: savedPhone}});
+        } catch (error) {
+          setPhoneError(error instanceof AccountSessionError ? error.message : "Couldn’t save your phone number. Please try again.");
+          return;
+        }
+      }
       setDraftName(null);
-    } catch (error) {
-      setNameError(error instanceof AccountSessionError ? error.message : "Couldn’t save your display name. Please try again.");
+      setDraftPhone(null);
     } finally {
       saving.current = false;
       setSavingName(false);
@@ -162,7 +186,7 @@ export default function AccountScreen() {
     }
   }
   function refresh() {
-    if (!loading && !passwordBusy && !busy && draftName === null && emailDraft === null) {
+    if (!loading && !passwordBusy && !busy && draftName === null && draftPhone === null && emailDraft === null) {
       setLoading(true);
       setLoadError("");
       setAttempt((value) => value + 1);
@@ -170,7 +194,7 @@ export default function AccountScreen() {
   }
   const contacts = ownerContacts(data?.owner ?? null);
   const avatar = data ? initials(data.profile.name) : "";
-  const disabled = busy || passwordBusy || savingName || emailBusy;
+  const disabled = busy || passwordBusy || savingName || emailBusy || draftName !== null || draftPhone !== null;
 
   if (!fontsLoaded && !fontError)
     return (
@@ -247,12 +271,17 @@ export default function AccountScreen() {
                   <Text selectable style={styles.body}>
                     {data.profile.email}
                   </Text>
+                  <Text selectable style={styles.body}>
+                    {data.profile.phone ?? "No phone number added"}
+                  </Text>
                 </View>
               </View>
               {draftName === null ? (
                 <Action label="Edit account" disabled={disabled || loading || showPassword || emailDraft !== null} onPress={() => {
                   setNameError("");
+                  setPhoneError("");
                   setDraftName(data.profile.name);
+                  setDraftPhone(data.profile.phone ?? "");
                 }} />
               ) : (
                 <View style={styles.card}>
@@ -261,8 +290,13 @@ export default function AccountScreen() {
                     value={draftName} onChangeText={setDraftName} maxLength={120}
                     editable={!savingName} autoCapitalize="words" />
                   {nameError ? <Text accessibilityRole="alert" style={styles.actionError}>{nameError}</Text> : null}
-                  <Action label={savingName ? "Saving…" : "Save changes"} disabled={savingName} onPress={saveName} />
-                  <Action label="Cancel" disabled={savingName} onPress={() => setDraftName(null)} />
+                  <Text style={styles.cardTitle}>Phone number</Text>
+                  <TextInput accessibilityLabel="Phone number" style={styles.nameInput}
+                    value={draftPhone ?? ""} onChangeText={setDraftPhone} maxLength={20}
+                    editable={!savingName} keyboardType="phone-pad" autoComplete="tel" />
+                  {phoneError ? <Text accessibilityRole="alert" style={styles.actionError}>{phoneError}</Text> : null}
+                  <Action label={savingName ? "Saving…" : "Save changes"} disabled={savingName} onPress={saveAccountDetails} />
+                  <Action label="Cancel" disabled={savingName} onPress={() => { setDraftName(null); setDraftPhone(null); setNameError(""); setPhoneError(""); }} />
                 </View>
               )}
               <Text accessibilityRole="header" style={styles.sectionTitle}>
@@ -334,7 +368,7 @@ export default function AccountScreen() {
           </Text>
           {data && (
             <Action label="Change email" chevron expanded={emailDraft !== null}
-              disabled={disabled || loading || showPassword || draftName !== null}
+              disabled={disabled || loading || showPassword || draftName !== null || draftPhone !== null}
               onPress={() => { setEmailError(""); setEmailDraft(value => value === null ? "" : null); }} />
           )}
           {data && emailDraft !== null && (
@@ -360,7 +394,7 @@ export default function AccountScreen() {
             <Action
               label="Change password"
               chevron
-              disabled={disabled || sessionExpired || loading || draftName !== null || emailDraft !== null}
+              disabled={disabled || sessionExpired || loading || draftName !== null || draftPhone !== null || emailDraft !== null}
               expanded={showPassword}
               onPress={() => {
                 setShowPassword((value) => !value);
@@ -397,7 +431,7 @@ export default function AccountScreen() {
           {Platform.OS === "web" && data ? (
             <Pressable
               accessibilityRole="button"
-              disabled={disabled || loading || draftName !== null || emailDraft !== null}
+              disabled={disabled || loading || draftName !== null || draftPhone !== null || emailDraft !== null}
               onPress={refresh}
               style={styles.refresh}
             >
