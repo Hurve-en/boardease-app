@@ -1,5 +1,5 @@
 export const palette = {
-  canvas: "#F4F2EF",
+  canvas: "#FFFFFF",
   surface: "#FFFFFF",
   surfaceSubtle: "#F7F6F4",
   surfaceMuted: "#EFEDEA",
