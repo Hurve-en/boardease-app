@@ -14,7 +14,7 @@ import { Stack, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 
-export const unstable_settings = { anchor: "history" };
+export const unstable_settings = { anchor: "index" };
 
 export default function RootLayout() {
   const [authState, setAuthState] = useState<{
@@ -102,29 +102,25 @@ export default function RootLayout() {
         }}
       >
       <Stack.Protected guard={authState.signedIn && authState.role === "admin"}>
-        <Stack.Screen name="admin" />
-        <Stack.Screen name="admin-payments" />
-        <Stack.Screen name="admin-account" />
+        <Stack.Screen name="(admin)" />
       </Stack.Protected>
 
       <Stack.Protected guard={authState.signedIn && authState.role !== "admin"}>
-        <Stack.Screen name="history" />
-        <Stack.Screen name="account" />
-        <Stack.Screen name="home" />
+        <Stack.Screen name="(tenant)" />
         <Stack.Screen name="dashboard" />
-        <Stack.Screen name="bill/[billId]" />
-        <Stack.Screen name="payment-submission/[billId]" />
       </Stack.Protected>
 
       <Stack.Protected guard={authState.signedIn}>
         <Stack.Screen name="notifications" />
+        <Stack.Screen name="bill/[billId]" />
+        <Stack.Screen name="payment-submission/[billId]" />
       </Stack.Protected>
 
       <Stack.Protected guard={!authState.signedIn}>
-        <Stack.Screen name="index" />
         <Stack.Screen name="login" />
         <Stack.Screen name="register" />
       </Stack.Protected>
+      <Stack.Screen name="index" />
       </Stack>
     </AuthStateContext.Provider>
   );

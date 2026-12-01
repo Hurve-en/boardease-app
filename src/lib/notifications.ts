@@ -46,6 +46,8 @@ Notifications.setNotificationHandler({
 
 export async function registerForPush(): Promise<string | null> {
   if (!Device.isDevice) return null;
+  // Expo Go on Android does not support remote push notification setup.
+  if (Constants.expoGoConfig) return null;
 
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("default", {
