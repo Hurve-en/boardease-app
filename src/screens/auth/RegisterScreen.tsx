@@ -8,6 +8,8 @@ import { supabase } from "@/lib/supabase";
 import { Link, router } from "expo-router";
 import { useState } from "react";
 import {
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -99,6 +101,10 @@ export default function RegisterScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <KeyboardAvoidingView
+        style={styles.keyboardAvoiding}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
         <ScrollView
           style={{ flex: 1 }}
           automaticallyAdjustKeyboardInsets
@@ -178,12 +184,14 @@ export default function RegisterScreen() {
             </Link>
           </Text>
         </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.surface },
+  keyboardAvoiding: { flex: 1 },
   container: { flexGrow: 1, justifyContent: "center", padding: 24, paddingBottom: 40, width: "100%", maxWidth: 420, alignSelf: "center" },
   title: { marginTop: 28, textAlign: "center", fontSize: 24, letterSpacing: -0.5, fontFamily: fonts.semibold, color: palette.text },
   subtitle: { marginTop: 6, textAlign: "center", fontSize: 14, lineHeight: 20, fontFamily: fonts.regular, color: palette.muted },

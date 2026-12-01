@@ -22,6 +22,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -166,6 +167,7 @@ export default function AccountScreen() {
     signingOut.current = true;
     setBusy(true);
     setActionError("");
+    Keyboard.dismiss();
     try {
       await signOut();
     } catch {

@@ -1,16 +1,17 @@
 import {fonts, palette} from "@/constants/theme";
 import Notice from "@/components/ui/Notice";
 import {getUserRole, signIn} from "@/lib/auth";
-import {useRouter} from "expo-router";
-import {useState} from "react";
+import {useFocusEffect, useRouter} from "expo-router";
+import {useCallback, useState} from "react";
 import {
 	Keyboard,
+	KeyboardAvoidingView,
+	Platform,
 	Pressable,
 	StyleSheet,
 	Text,
 	View,
 } from "react-native";
-import Animated, {useAnimatedKeyboard, useAnimatedStyle} from "react-native-reanimated";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {Image} from "expo-image";
 import {StatusBar} from "expo-status-bar";
@@ -26,15 +27,12 @@ export default function LoginScreen() {
 	const [problem, setProblem] = useState("");
 	const [notice, setNotice] = useState("");
 	const [busy, setBusy] = useState(false);
-	const keyboard = useAnimatedKeyboard();
 	const bottomPad = insets.bottom + 32;
-
-	// Follow the keyboard frame by frame on the UI thread so the whole sheet rises
-	// with the keyboard and keeps the sign-in controls visible.
-	const sheetLift = useAnimatedStyle(() => {
-		const lift = Math.max(0, keyboard.height.value - bottomPad + 20);
-		return {transform: [{translateY: -lift}]};
-	});
+	useFocusEffect(
+		useCallback(() => {
+			Keyboard.dismiss();
+		}, []),
+	);
 
 	async function handleSignIn() {
 		if (busy) return;
@@ -74,7 +72,11 @@ export default function LoginScreen() {
 	}
 
 	return (
-		<Pressable style={styles.root} onPress={Keyboard.dismiss} accessible={false}>
+		<KeyboardAvoidingView
+			style={styles.root}
+			behavior={Platform.OS === "ios" ? "padding" : "height"}
+		>
+		<Pressable style={styles.contentRoot} onPress={Keyboard.dismiss} accessible={false}>
 			<StatusBar style="light" />
 			<Image source={require("@/assets/brand/login-hero.jpg")} style={styles.hero} contentFit="cover" contentPosition="top" accessible={false} />
 			<View style={[styles.brand, {top: insets.top + 16}]}>
@@ -82,7 +84,7 @@ export default function LoginScreen() {
 				<Text style={styles.brandName}>BoardEase</Text>
 			</View>
 				<View style={styles.stage}>
-					<Animated.View style={[styles.sheet, {paddingBottom: bottomPad}, sheetLift]}>
+					<View style={[styles.sheet, {paddingBottom: bottomPad}]}>
 					<View style={styles.container}>
 					<Text style={styles.title}>Sign in to BoardEase</Text>
 					<Text style={styles.subtitle}>See your bills, payments and room details.</Text>
@@ -129,14 +131,16 @@ export default function LoginScreen() {
 						</Text>
 					</Text>
 					</View>
-					</Animated.View>
+					</View>
 				</View>
 		</Pressable>
+		</KeyboardAvoidingView>
 	);
 }
 
 const styles = StyleSheet.create({
 	root: {flex: 1, backgroundColor: palette.brandDeep},
+	contentRoot: {flex: 1},
 	hero: {position: "absolute", top: 0, left: 0, right: 0, height: "62%"},
 	brand: {position: "absolute", left: 24, flexDirection: "row", alignItems: "center", gap: 10, zIndex: 1},
 	brandName: {fontFamily: fonts.bold, fontSize: 18, letterSpacing: -0.4, color: palette.inverse},

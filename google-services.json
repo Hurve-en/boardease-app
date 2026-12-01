@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "492109464268",
+    "project_id": "bordease-b1be0",
+    "storage_bucket": "bordease-b1be0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:492109464268:android:cab3c8802d387bf68a3869",
+        "android_client_info": {
+          "package_name": "com.raytechindustries.bordease"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBpX7A0wge1GLbM_Ql_9MMSpEQSq8O4s6k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -9,6 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {},
     "android": {
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#603E2B",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

@@ -145,6 +145,13 @@ export default function PaymentSubmissionScreen() {
     return "";
   }
 
+  function returnToBill() {
+    router.replace({
+      pathname: "/bill/[billId]",
+      params: { billId: bill!.billId },
+    });
+  }
+
   async function sendSubmission() {
     const validationMessage = validateForm();
     if (validationMessage) {
@@ -202,9 +209,9 @@ export default function PaymentSubmissionScreen() {
           <Text style={styles.bodyText}>{error || "Bill not found."}</Text>
           <Pressable
             style={styles.secondaryButton}
-            onPress={() => router.back()}
+            onPress={() => router.replace("/history")}
           >
-            <Text style={styles.secondaryButtonText}>Back to bill</Text>
+            <Text style={styles.secondaryButtonText}>Back to history</Text>
           </Pressable>
         </View>
         <TenantTabBar active="history" />
@@ -233,8 +240,13 @@ export default function PaymentSubmissionScreen() {
             Your payment is awaiting owner review. Your balance updates after
             approval.
           </Text>
-          <Pressable style={styles.primaryButton} onPress={() => router.back()}>
-            <Text style={styles.primaryButtonText}>Back to bill</Text>
+          <Pressable
+            accessibilityRole="button"
+            style={styles.secondaryButton}
+            onPress={returnToBill}
+          >
+            <Ionicons name="arrow-back" size={17} color={c.brown} />
+            <Text style={styles.secondaryButtonText}>Return to bill</Text>
           </Pressable>
         </View>
         <TenantTabBar active="history" />
@@ -778,6 +790,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: c.white,
+    flexDirection: "row",
+    gap: 8,
   },
   secondaryButtonText: {
     fontFamily: fonts.semibold,
