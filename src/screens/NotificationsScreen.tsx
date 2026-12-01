@@ -1,27 +1,22 @@
 import { AdminScreenHeader } from "@/components/navigation/AdminScreenHeader";
 import { TenantTabBar } from "@/components/navigation/TenantTabBar";
 import { AdminTabBar } from "@/components/navigation/AdminTabBar";
+import { useAuthState } from "@/lib/AuthStateContext";
 import { palette, radius } from "@/constants/theme";
 import {
   historyColors as c,
   historyFonts as f,
 } from "@/features/billing-history/theme";
-import { getAuthState } from "@/lib/auth";
 import {
   loadInbox,
   markRead,
   type Inbox,
   type Notice,
 } from "@/lib/notifications";
-import {
-  Inter_400Regular,
-  Inter_700Bold,
-  useFonts,
-} from "@expo-google-fonts/inter";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Notifications from "expo-notifications";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -66,31 +61,13 @@ function formatWhen(iso: string) {
 }
 
 export default function NotificationsScreen() {
-  const [fontsLoaded, fontError] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
-  // null = role not known yet, so we don't flash the wrong header
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const { role } = useAuthState();
+  const isAdmin = role === "admin";
   const [page, setPage] = useState<Inbox | null>(null);
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const activeRequest = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    getAuthState()
-      .then((state) => {
-        if (active) setIsAdmin(state.role === "admin");
-      })
-      .catch(() => {
-        if (active) setIsAdmin(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const refresh = useCallback((force = true) => {
     activeRequest.current?.abort();
@@ -187,20 +164,9 @@ export default function NotificationsScreen() {
     }
   }
 
-  if (!fontsLoaded && !fontError) {
-    return (
-      <View style={styles.loading}>
-        <ActivityIndicator
-          color={c.brown}
-          accessibilityLabel="Loading notifications"
-        />
-      </View>
-    );
-  }
-
   return (
     <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
-      {isAdmin === true ? (
+      {isAdmin ? (
         <View style={styles.adminHeader}>
           <AdminScreenHeader
             title="Notifications"
@@ -208,7 +174,7 @@ export default function NotificationsScreen() {
             refreshing={refreshing}
           />
         </View>
-      ) : isAdmin === false ? (
+      ) : (
         <View style={styles.header}>
           <Pressable
             accessibilityRole="button"
@@ -234,7 +200,7 @@ export default function NotificationsScreen() {
             </View>
           ) : null}
         </View>
-      ) : null}
+      )}
 
       {error ? (
         <View style={styles.errorBox}>
@@ -335,8 +301,11 @@ export default function NotificationsScreen() {
         <View style={styles.flex} />
       )}
 
-      {isAdmin === true && <AdminTabBar active="notifications" />}
-      {isAdmin === false && <TenantTabBar active="notifications" />}
+      {isAdmin ? (
+        <AdminTabBar active="notifications" />
+      ) : (
+        <TenantTabBar active="notifications" />
+      )}
     </SafeAreaView>
   );
 }
@@ -344,12 +313,6 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: c.background },
   flex: { flex: 1 },
-  loading: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: c.background,
-  },
   pressed: { opacity: 0.68 },
   adminHeader: {
     width: "100%",

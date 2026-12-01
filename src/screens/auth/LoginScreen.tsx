@@ -5,7 +5,6 @@ import {useRouter} from "expo-router";
 import {useState} from "react";
 import {
 	Keyboard,
-	Platform,
 	Pressable,
 	StyleSheet,
 	Text,
@@ -31,9 +30,9 @@ export default function LoginScreen() {
 	const bottomPad = insets.bottom + 32;
 
 	// Follow the keyboard frame by frame on the UI thread so the whole sheet rises
-	// together with it. Android resizes the window for the keyboard on its own.
+	// with the keyboard and keeps the sign-in controls visible.
 	const sheetLift = useAnimatedStyle(() => {
-		const lift = Platform.OS === "ios" ? Math.max(0, keyboard.height.value - bottomPad + 20) : 0;
+		const lift = Math.max(0, keyboard.height.value - bottomPad + 20);
 		return {transform: [{translateY: -lift}]};
 	});
 

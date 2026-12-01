@@ -34,7 +34,7 @@ export function TenantTabBar({
             activeIcon={tab.activeIcon}
             selected={active === tab.key}
             onPress={() => {
-              if (active !== tab.key) router.replace(tab.href);
+              if (active !== tab.key) router.navigate(tab.href);
             }}
           />
         ))}

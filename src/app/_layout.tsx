@@ -1,4 +1,5 @@
 import { palette } from "@/constants/theme";
+import { AuthStateContext } from "@/lib/AuthStateContext";
 import { getAuthState, onAuthChange, type UserRole } from "@/lib/auth";
 import { markRead, registerForPush, savePushToken } from "@/lib/notifications";
 import {
@@ -92,12 +93,14 @@ export default function RootLayout() {
   }
 
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: palette.canvas },
-      }}
-    >
+    <AuthStateContext.Provider value={authState}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: "fade",
+          contentStyle: { backgroundColor: palette.canvas },
+        }}
+      >
       <Stack.Protected guard={authState.signedIn && authState.role === "admin"}>
         <Stack.Screen name="admin" />
         <Stack.Screen name="admin-payments" />
@@ -122,6 +125,7 @@ export default function RootLayout() {
         <Stack.Screen name="login" />
         <Stack.Screen name="register" />
       </Stack.Protected>
-    </Stack>
+      </Stack>
+    </AuthStateContext.Provider>
   );
 }

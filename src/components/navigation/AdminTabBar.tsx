@@ -21,7 +21,7 @@ export function AdminTabBar({
             icon="grid-outline"
             activeIcon="grid"
             selected={active === "dashboard"}
-            onPress={() => active !== "dashboard" && router.replace("/admin")}
+            onPress={() => active !== "dashboard" && router.navigate("/admin")}
           />
           <TabItem
             label="Payments"
@@ -29,7 +29,7 @@ export function AdminTabBar({
             activeIcon="card"
             selected={active === "payments"}
             onPress={() =>
-              active !== "payments" && router.replace("/admin-payments")
+              active !== "payments" && router.navigate("/admin-payments")
             }
           />
           <TabItem
@@ -38,10 +38,10 @@ export function AdminTabBar({
             activeIcon="person"
             selected={active === "profile"}
             onPress={() =>
-              active !== "profile" && router.replace("/admin-account")
+              active !== "profile" && router.navigate("/admin-account")
             }
           />
-          <InboxTab />
+          <InboxTab selected={active === "notifications"} />
         </View>
       </SafeAreaView>
   );
