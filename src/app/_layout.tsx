@@ -1,6 +1,6 @@
 import { palette } from "@/constants/theme";
 import { AuthStateContext } from "@/lib/AuthStateContext";
-import { getAuthState, onAuthChange, type UserRole } from "@/lib/auth";
+import { getAuthState, onAuthChange, watchSession, type UserRole } from "@/lib/auth";
 import { markRead, registerForPush, savePushToken } from "@/lib/notifications";
 import {
 	InterTight_400Regular,
@@ -42,9 +42,11 @@ export default function RootLayout() {
         if (active) setReady(true);
       });
     const unsubscribe = onAuthChange(setAuthState);
+    const stopWatching = watchSession();
     return () => {
       active = false;
       unsubscribe();
+      stopWatching();
     };
   }, []);
 

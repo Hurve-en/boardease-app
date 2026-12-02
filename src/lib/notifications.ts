@@ -2,7 +2,7 @@ import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
-import { getAccessToken } from "./auth";
+import { getAccessToken, onBeforeSignOut } from "./auth";
 import { firstPageCache } from "./firstPageCache";
 import { api } from "./api";
 
@@ -65,17 +65,30 @@ export async function registerForPush(): Promise<string | null> {
   return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
 }
 
-export const savePushToken = (token: string) =>
-  api("/api/push-token", {
+let savedToken: string | null = null;
+
+export const savePushToken = (token: string) => {
+  // Remembered before the request, in case it saves but the reply is lost.
+  savedToken = token;
+  return api("/api/push-token", {
     method: "POST",
     body: JSON.stringify({ token, platform: Platform.OS }),
   });
+};
 
 export const removePushToken = (token: string) =>
   api("/api/push-token", {
     method: "DELETE",
     body: JSON.stringify({ token }),
   });
+
+// Stop this device receiving the outgoing account's alerts.
+onBeforeSignOut(() =>
+  Promise.allSettled([
+    savedToken ? removePushToken(savedToken) : null,
+    Notifications.dismissAllNotificationsAsync(),
+  ]),
+);
 
 export async function markRead(id: number) {
   await api("/api/notifications", {

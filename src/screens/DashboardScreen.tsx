@@ -7,9 +7,9 @@ import {
 import LogoMark from "@/components/auth/LogoMark";
 import { fonts, palette, radius } from "@/constants/theme";
 import { historyColors } from "@/features/billing-history/theme";
-import { hasSession, signOut } from "@/lib/auth";
+import { signOut } from "@/lib/auth";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Redirect, router } from "expo-router";
+import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -69,30 +69,11 @@ function getNextBill(bills: DashboardBill[]) {
 }
 
 export default function DashboardScreen() {
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [bills, setBills] = useState<DashboardBill[]>([]);
   const [tenant, setTenant] = useState<BillingHistory["tenant"] | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    const timer = setTimeout(() => {
-      void hasSession()
-        .then((value) => {
-          if (active) setSignedIn(value);
-        })
-        .catch(() => {
-          if (active) setSignedIn(false);
-        });
-    }, 0);
-
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, []);
 
   const loadBills = useCallback(async (refresh = false) => {
     if (refresh) setIsRefreshing(true);
@@ -129,18 +110,13 @@ export default function DashboardScreen() {
   }, []);
 
   useEffect(() => {
-    if (!signedIn) return;
     const timer = setTimeout(() => void loadBills(), 0);
     return () => clearTimeout(timer);
-  }, [loadBills, signedIn]);
+  }, [loadBills]);
 
   const nextBill = useMemo(() => getNextBill(bills), [bills]);
 
-  if (signedIn === false) {
-    return <Redirect href="/login" />;
-  }
-
-  if (signedIn === null || isLoading) {
+  if (isLoading) {
     return (
       <SafeAreaView style={styles.centered}>
         <ActivityIndicator

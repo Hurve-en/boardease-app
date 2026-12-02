@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
 
-function authModule(auth) {
+function authModule(auth, globals = {}) {
   const exports = {};
   const source = readFileSync(new URL('../src/lib/auth.ts', import.meta.url), 'utf8');
   const {outputText, diagnostics} = ts.transpileModule(source, {compilerOptions:{module:ts.ModuleKind.CommonJS}, reportDiagnostics:true});
@@ -17,6 +17,10 @@ function authModule(auth) {
     },
     Error,
     Set,
+    setTimeout,
+    clearTimeout,
+    atob,
+    ...globals,
   });
   return exports;
 }
@@ -72,9 +76,50 @@ test('sign-in preserves main’s Supabase flow and notifies the protected route 
   assert.equal(events[0].role, 'tenant');
 });
 
-test('restoration preserves main’s user validation and rejects failed checks', async () => {
-  assert.equal(await authModule({getUser:async()=>({data:{user:{id:'tenant'}},error:null}), getClaims:async()=>({data:{claims:{}},error:null})}).hasSession(), true);
-  assert.equal(await authModule({getUser:async()=>({data:{user:null},error:null})}).hasSession(), false);
+// A token whose payload is {"user_role":"admin"}.
+const adminToken = 'x.' + Buffer.from('{"user_role":"admin"}').toString('base64url') + '.y';
+
+test('restoration uses the stored session without a network call', async () => {
+  const offline = async () => { throw new Error('Network request failed'); };
+  const state = await authModule({getSession:async()=>({data:{session:{access_token:adminToken}},error:null}), getUser:offline, getClaims:offline}).getAuthState();
+  assert.equal(state.signedIn, true);
+  assert.equal(state.role, 'admin');
+  assert.equal((await authModule({getSession:async()=>({data:{session:null},error:null})}).getAuthState()).signedIn, false);
   const failure = new Error('Invalid session');
-  await assert.rejects(authModule({getUser:async()=>({data:{user:null},error:failure})}).hasSession(), failure);
+  await assert.rejects(authModule({getSession:async()=>({data:{session:null},error:failure})}).getAuthState(), failure);
+});
+
+test('ended and recovered sessions update the route guard', () => {
+  let emit;
+  let unsubscribed = false;
+  const auth = authModule({onAuthStateChange: callback => { emit = callback; return {data:{subscription:{unsubscribe:()=>{unsubscribed=true;}}}}; }});
+  const events = [];
+  auth.onAuthChange(value=>events.push(value));
+  const stop = auth.watchSession();
+  emit('INITIAL_SESSION', null);
+  emit('SIGNED_OUT', null);
+  emit('TOKEN_REFRESHED', {access_token:adminToken});
+  assert.equal(events.length, 2);
+  assert.equal(events[0].signedIn, false);
+  assert.equal(events[1].signedIn, true);
+  assert.equal(events[1].role, 'admin');
+  stop();
+  assert.equal(unsubscribed, true);
+});
+
+test('sign-out runs cleanup before ending the session', async () => {
+  const order = [];
+  const auth = authModule({signOut:async()=>{order.push('signOut');return {error:null};}});
+  auth.onBeforeSignOut(async()=>{await null; order.push('cleanup');});
+  await auth.signOut();
+  assert.equal(order.join(), 'cleanup,signOut');
+});
+
+test('a failing or hanging cleanup does not block sign-out', async () => {
+  let signedOut = 0;
+  const auth = authModule({signOut:async()=>{signedOut++;return {error:null};}}, {setTimeout: fn => setTimeout(fn, 10)});
+  auth.onBeforeSignOut(async()=>{throw new Error('offline');});
+  auth.onBeforeSignOut(()=>new Promise(()=>{}));
+  await auth.signOut();
+  assert.equal(signedOut, 1);
 });
