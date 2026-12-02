@@ -5,6 +5,8 @@ import { Platform } from "react-native";
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
 const key = process.env.EXPO_PUBLIC_SUPABASE_KEY?.trim();
 
+const storageKey = url ? `sb-${new URL(url).hostname.split(".")[0]}-auth-token` : undefined;
+
 const webStorage = {
   getItem: async (storageKey: string) =>
     typeof window === "undefined"
@@ -24,6 +26,7 @@ const webStorage = {
 
 export const supabase = url && key ? createClient(url, key, {
   auth: {
+    storageKey,
     storage: Platform.OS === "web" ? webStorage : AsyncStorage,
     autoRefreshToken: true,
     persistSession: true,
@@ -33,7 +36,8 @@ export const supabase = url && key ? createClient(url, key, {
 
 // Ends the session on this device when Supabase cannot be reached.
 export async function clearStoredSession() {
-  const isSession = (key: string) => /^sb-.*-auth-token/.test(key);
+  if (!storageKey) return;
+  const isSession = (key: string) => key === storageKey || key.startsWith(storageKey + "-");
   if (Platform.OS === "web") {
     Object.keys(window.localStorage).filter(isSession).forEach((key) => window.localStorage.removeItem(key));
     return;
