@@ -39,7 +39,8 @@ test('expired sessions produce the recovery error rather than a retryable networ
 test('normal requests preserve bearer authorization, cancellation, and parsed data', async () => {
   const api = adapter('tenant-token', Response.json(previewHistory));
   const signal = new AbortController().signal;
-  assert.deepEqual(await api.fetchBillingHistory(signal), previewHistory);
+  // The parser always supplies a payments list.
+  assert.deepEqual(await api.fetchBillingHistory(signal), {...previewHistory, bills: previewHistory.bills.map(bill => ({...bill, payments: []}))});
   assert.equal(api.calls[0][0], 'http://backend.test/api/tenant/bills');
   assert.equal(api.calls[0][1].headers.Authorization, 'Bearer tenant-token');
   assert.equal(api.calls[0][1].signal, signal);
