@@ -1,4 +1,4 @@
-import {supabase} from "./supabase";
+import {clearStoredSession, supabase} from "./supabase";
 
 export type UserRole = "admin" | "tenant";
 export type AuthState = {signedIn: boolean; role: UserRole | null};
@@ -95,23 +95,33 @@ export function onBeforeSignOut(task: () => Promise<unknown>) {
 	};
 }
 
-// Best effort: being offline must not trap someone in a signed-in app.
-async function runCleanups() {
+// Resolves to undefined if the work takes more than 5 seconds.
+async function withLimit<T>(work: PromiseLike<T>): Promise<T | undefined> {
 	let timer: ReturnType<typeof setTimeout> | undefined;
-	await Promise.race([
-		Promise.allSettled([...cleanups].map(async (task) => task())),
-		new Promise<void>((resolve) => {
-			timer = setTimeout(resolve, 5000);
+	const result = await Promise.race([
+		work,
+		new Promise<undefined>((resolve) => {
+			timer = setTimeout(() => resolve(undefined), 5000);
 		}),
 	]);
 	clearTimeout(timer);
+	return result;
 }
+
+// Best effort: being offline must not trap someone in a signed-in app.
+const runCleanups = () =>
+	withLimit(Promise.allSettled([...cleanups].map(async (task) => task())));
 
 export async function signOut() {
 	if (supabase) {
 		await runCleanups();
-		const {error} = await supabase.auth.signOut({scope: "local"});
-		if (error) throw error;
+		const result = await withLimit(supabase.auth.signOut({scope: "local"}));
+		if (!result || result.error?.name === "AuthRetryableFetchError") {
+			// Unreachable server: Supabase keeps the session, so remove it here.
+			await clearStoredSession();
+		} else if (result.error) {
+			throw result.error;
+		}
 	}
 	notify({signedIn: false, role: null});
 }
