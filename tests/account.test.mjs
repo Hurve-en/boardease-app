@@ -154,3 +154,13 @@ test('email changes validate input and distinguish a pending address from a conf
   verified = 'next@example.test';
   assert.equal((await requestEmailChange('current@example.test', verified)).confirmed, true);
 });
+
+test("phone save returns the server's normalised number and rejects an empty reply", async () => {
+  let reply = {phone:'09171234567'};
+  const api = moduleAt('../src/features/account/api.ts', {
+    '@/lib/auth': {getAccessToken:async()=> 'token'}, './model': {parseAccount},
+  }, {process:{env:{EXPO_PUBLIC_API_URL:'http://backend.test'}}, AbortController, setTimeout, clearTimeout, fetch:async()=>Response.json(reply)});
+  assert.equal(await api.saveProfilePhone('+63 917 123 4567'), '09171234567');
+  reply = {};
+  await assert.rejects(api.saveProfilePhone('+63 917 123 4567'), /confirm the saved phone/);
+});

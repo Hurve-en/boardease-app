@@ -55,10 +55,11 @@ export async function saveProfilePhone(phone: string) {
   try {
     const response = await requestAccount(controller.signal, { phone });
     const result = await response.json();
-    if (result?.phone !== phone) {
+    // The server normalises the number (e.g. +63 to 09), so keep what it saved.
+    if (typeof result?.phone !== "string" || !result.phone) {
       throw new Error("Couldn’t confirm the saved phone number. Please retry.");
     }
-    return phone;
+    return result.phone as string;
   } finally {
     clearTimeout(timeout);
   }
