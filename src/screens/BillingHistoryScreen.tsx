@@ -7,6 +7,7 @@ import { UtilityChart } from "@/features/billing-history/UtilityChart";
 import { fetchBillingHistory } from "@/features/billing-history/api";
 import { BillingHistorySessionError } from "@/features/billing-history/errors";
 import { signOut } from "@/lib/auth";
+import { useRefetchOnFocus } from "@/lib/useRefetchOnFocus";
 import { previewHistory } from "@/features/billing-history/fixture";
 import {
   billMonthLabel,
@@ -76,6 +77,12 @@ export default function BillingHistoryScreen({ onBillPress }: Props) {
     setAttempt((value) => value + 1);
   }, []);
 
+  useRefetchOnFocus(
+    useCallback(() => {
+      if (!previewEnabled) setAttempt((value) => value + 1);
+    }, []),
+  );
+
   const returnToSignIn = async () => {
     if (signingOut) return;
     setSigningOut(true);
@@ -96,7 +103,11 @@ export default function BillingHistoryScreen({ onBillPress }: Props) {
     const timeout = setTimeout(() => controller.abort(), 15000);
     fetchBillingHistory(controller.signal)
       .then((history) => {
-        if (active && !controller.signal.aborted) setData(history);
+        if (active && !controller.signal.aborted) {
+          setData(history);
+          setError(null);
+          setSignInRequired(false);
+        }
       })
       .catch((err: unknown) => {
         if (active) {
