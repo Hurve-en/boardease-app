@@ -83,9 +83,19 @@ export const removePushToken = (token: string) =>
   });
 
 // Stop this device receiving the outgoing account's alerts.
+// The server may hold this device's token from before registration finished.
+async function currentToken() {
+  if (savedToken) return savedToken;
+  if (!Device.isDevice || Constants.expoGoConfig) return null;
+  const projectId =
+    Constants.expoConfig?.extra?.eas?.projectId ??
+    Constants.easConfig?.projectId;
+  return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+}
+
 onBeforeSignOut(() =>
   Promise.allSettled([
-    savedToken ? removePushToken(savedToken) : null,
+    currentToken().then((token) => (token ? removePushToken(token) : null)),
     Notifications.dismissAllNotificationsAsync(),
   ]),
 );

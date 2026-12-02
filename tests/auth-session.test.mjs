@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
 
-function authModule(auth, globals = {}) {
+function authModule(auth, globals = {}, clearStoredSession = async () => {}) {
   const exports = {};
   const source = readFileSync(new URL('../src/lib/auth.ts', import.meta.url), 'utf8');
   const {outputText, diagnostics} = ts.transpileModule(source, {compilerOptions:{module:ts.ModuleKind.CommonJS}, reportDiagnostics:true});
@@ -12,7 +12,7 @@ function authModule(auth, globals = {}) {
   vm.runInNewContext(outputText, {
     exports,
     require(name) {
-      if (name === './supabase') return {supabase:auth ? {auth} : null};
+      if (name === './supabase') return {supabase:auth ? {auth} : null, clearStoredSession};
       throw new Error(`Unexpected auth dependency ${name}`);
     },
     Error,
@@ -122,4 +122,17 @@ test('a failing or hanging cleanup does not block sign-out', async () => {
   auth.onBeforeSignOut(()=>new Promise(()=>{}));
   await auth.signOut();
   assert.equal(signedOut, 1);
+});
+
+test('sign-out still completes when Supabase cannot be reached', async () => {
+  const offline = Object.assign(new Error('Network request failed'), {name:'AuthRetryableFetchError'});
+  for (const signOut of [async()=>({error:offline}), ()=>new Promise(()=>{})]) {
+    let cleared = 0;
+    const auth = authModule({signOut}, {setTimeout: fn => setTimeout(fn, 10)}, async()=>{cleared++;});
+    const events = [];
+    auth.onAuthChange(value=>events.push(value));
+    await auth.signOut();
+    assert.equal(cleared, 1);
+    assert.equal(events[0].signedIn, false);
+  }
 });

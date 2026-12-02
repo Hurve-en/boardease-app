@@ -30,3 +30,14 @@ export const supabase = url && key ? createClient(url, key, {
     detectSessionInUrl: false,
   },
 }) : null;
+
+// Ends the session on this device when Supabase cannot be reached.
+export async function clearStoredSession() {
+  const isSession = (key: string) => /^sb-.*-auth-token/.test(key);
+  if (Platform.OS === "web") {
+    Object.keys(window.localStorage).filter(isSession).forEach((key) => window.localStorage.removeItem(key));
+    return;
+  }
+  const keys = await AsyncStorage.getAllKeys();
+  await AsyncStorage.multiRemove(keys.filter(isSession));
+}
