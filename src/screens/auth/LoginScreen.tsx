@@ -47,10 +47,6 @@ export default function LoginScreen() {
 			setProblem("Please enter your password.");
 			return;
 		}
-		if (password.length < 8) {
-			setProblem("Password must be at least 8 characters.");
-			return;
-		}
 
 		setBusy(true);
 

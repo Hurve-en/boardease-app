@@ -9,6 +9,10 @@ type PaymentSubmissionResponse = {
     status: string;
 };
 
+// Kept after a failed attempt so a retry does not upload the receipt again.
+// "uncertain" means a request got no clear answer and may have been saved.
+let pending: {key: string; path: string; uncertain: boolean} | null = null;
+
 export async function submitPayment(
     input: {
         billId: string;
@@ -32,22 +36,39 @@ export async function submitPayment(
     const user = data.session?.user;
     if(!user) throw new Error("Please sign in again.");
 
-    const filePath = `${user.id}/${Date.now()}.jpg`;
+    const key = `${user.id}/${input.billId}/${receipt.uri}`;
+    const bucket = supabase.storage.from("payment_reference");
 
-    const { data: uploadFile, error: uploadError} = await supabase.storage
-        .from("payment_reference")
-        .upload(filePath, decode(receipt.base64), {
-            contentType: "image/jpeg",
-            upsert: false,
+    if(pending?.key !== key){
+        const { data: uploadFile, error: uploadError} = await bucket
+            .upload(`${user.id}/${Date.now()}.jpg`, decode(receipt.base64), {
+                contentType: "image/jpeg",
+                upsert: false,
+            });
+        if(uploadError) throw uploadError;
+        pending = {key, path: uploadFile.path, uncertain: false};
+    }
+    const attempt = pending;
+
+    try {
+        const result = await api<PaymentSubmissionResponse>("/api/payment-submissions", {
+            method: "POST",
+            body: JSON.stringify({
+                ...input,
+                receiptPath: attempt.path,
+            }),
         });
-
-    if(uploadError) throw uploadError;
-
-    return api<PaymentSubmissionResponse>("/api/payment-submissions", {
-        method: "POST",
-        body: JSON.stringify({
-            ...input,
-            receiptPath: uploadFile.path,
-        }),
-    });
+        pending = null;
+        return result;
+    } catch(cause){
+        const status = (cause as {status?: number}).status;
+        if(status !== 400 && status !== 409){
+            attempt.uncertain = true;
+        } else if(!attempt.uncertain){
+            pending = null;
+            // Best effort: storage rules may not allow deleting.
+            await bucket.remove([attempt.path]).catch(() => {});
+        }
+        throw cause;
+    }
 }

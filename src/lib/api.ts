@@ -34,7 +34,7 @@ export async function api<T>(
     } catch {
       // Keep the status message when the backend does not return JSON.
     }
-    throw new Error(message);
+    throw Object.assign(new Error(message), { status: res.status });
   }
 
   return res.json();
