@@ -12,9 +12,13 @@ import {
 import * as Notifications from "expo-notifications";
 import { Stack, router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Alert, Platform, View } from "react-native";
 
 export const unstable_settings = { anchor: "index" };
+
+// Includes the tap that launched the app. Not available on web.
+const useTapResponse =
+  Platform.OS === "web" ? () => null : Notifications.useLastNotificationResponse;
 
 export default function RootLayout() {
   const [authState, setAuthState] = useState<{
@@ -57,24 +61,26 @@ export default function RootLayout() {
       .then((token) => {
         if (token) return savePushToken(token);
       })
-      .catch((e) => console.warn("push registration failed", e));
+      .catch((e) => {
+        console.warn("push registration failed", e);
+        // The server explains how to free a device linked to another account.
+        if (e?.status === 409) Alert.alert("Notifications are off", e.message);
+      });
   }, [authState.signedIn]);
 
-  // Handle taps on a notification
+  // Handle taps on a notification, once the navigator is on screen
+  const tap = useTapResponse();
+  const appReady = ready && (fontsLoaded || !!fontError);
   useEffect(() => {
-    if (!authState.signedIn) return;
-    const tapped = Notifications.addNotificationResponseReceivedListener(
-      (res) => {
-        const data = res.notification.request.content.data as {
-          noticeId?: number;
-          billId?: string;
-        };
-        if (data.noticeId) markRead(data.noticeId).catch(() => {});
-        router.push("/notifications");
-      },
-    );
-    return () => tapped.remove();
-  }, [authState.signedIn]);
+    if (!tap || !appReady || !authState.signedIn) return;
+    const data = tap.notification.request.content.data as {
+      noticeId?: number;
+      billId?: string;
+    };
+    Notifications.clearLastNotificationResponse();
+    if (data.noticeId) markRead(data.noticeId).catch(() => {});
+    router.push("/notifications");
+  }, [tap, appReady, authState.signedIn]);
 
   if (!ready || (!fontsLoaded && !fontError)) {
     return (

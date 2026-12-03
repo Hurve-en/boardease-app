@@ -8,15 +8,15 @@ export function InboxTab({ selected }: { selected: boolean }) {
   const [unread, setUnread] = useState(0);
   useFocusEffect(useCallback(() => {
     const controller = new AbortController();
-    async function refresh() {
+    async function refresh(force = false) {
       if (AppState.currentState === "background" || AppState.currentState === "inactive") return;
       try {
-        const page = await loadInbox(controller.signal);
+        const page = await loadInbox(controller.signal, undefined, force);
         if (!controller.signal.aborted) setUnread(page.unread);
       } catch { /* The inbox screen offers a retry if the network is unavailable. */ }
     }
     void refresh();
-    const timer = setInterval(refresh, 60000);
+    const timer = setInterval(() => void refresh(true), 60000);
     return () => { clearInterval(timer); controller.abort(); };
   }, []));
   return (

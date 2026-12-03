@@ -6,6 +6,7 @@ import {
   fetchAdminPayments,
   recordManualPayment,
   updatePaymentSubmission,
+  withTimeout,
   type AdminBill,
   type PaymentSubmission,
 } from "@/features/admin-payments/api";
@@ -22,9 +23,13 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
+  Alert,
   Image,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -103,6 +108,18 @@ function statusStyle(
   return styles.statusUnpaid;
 }
 
+// Alert has no buttons on web, so use the browser's own dialog there.
+function confirmPayment(message: string, onConfirm: () => void) {
+  if (Platform.OS === "web") {
+    if (window.confirm(message)) onConfirm();
+    return;
+  }
+  Alert.alert("Record payment?", message, [
+    { text: "Cancel", style: "cancel" },
+    { text: "Record", onPress: onConfirm },
+  ]);
+}
+
 export default function AdminPaymentsScreen() {
   const { proof } = useLocalSearchParams<{ proof?: string }>();
   const openedProof = useRef<string | undefined>(undefined);
@@ -130,6 +147,8 @@ export default function AdminPaymentsScreen() {
   const [manualDate, setManualDate] = useState(today);
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [notice, setNotice] = useState("");
+  const confirmation = useRef(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -184,6 +203,28 @@ export default function AdminPaymentsScreen() {
     setMonth(next);
   }
 
+  // Only the newest dialog counts, and only once, so a double tap cannot save twice.
+  function confirmOnce(message: string, onConfirm: () => void) {
+    const ticket = ++confirmation.current;
+    confirmPayment(message, () => {
+      if (ticket !== confirmation.current) return;
+      confirmation.current++;
+      onConfirm();
+    });
+  }
+
+  function announce(message: string) {
+    setNotice(message);
+    AccessibilityInfo.announceForAccessibility(message);
+  }
+
+  // Closing mid-save would put the result under whichever bill opens next.
+  function closeBill() {
+    if (saving) return;
+    setSelectedBill(null);
+    setActionError("");
+  }
+
   function retry() {
     setLoading(true);
     setError("");
@@ -191,6 +232,7 @@ export default function AdminPaymentsScreen() {
   }
 
   function openSubmission(submission: PaymentSubmission) {
+    setNotice("");
     setSelectedSubmission(submission);
     setReviewNote(submission.reviewNote ?? "");
     setPaymentDate(
@@ -200,6 +242,7 @@ export default function AdminPaymentsScreen() {
   }
 
   function closeSubmission() {
+    if (saving) return;
     setSelectedSubmission(null);
     setActionError("");
   }
@@ -242,12 +285,22 @@ export default function AdminPaymentsScreen() {
       setActionError("Enter a valid payment date in YYYY-MM-DD format.");
       return;
     }
+    const submission = selectedSubmission;
+    const tenant = `${submission.tenantFirstName ?? ""} ${submission.tenantLastName ?? ""}`.trim();
+    confirmOnce(
+      `Approve ${money(submission.amount)} from ${tenant || "this tenant"}, paid ${paymentDate}?`,
+      () => void saveApproval(submission),
+    );
+  }
+
+  async function saveApproval(submission: PaymentSubmission) {
     setSaving(true);
     setActionError("");
     try {
-      await approvePaymentSubmission(selectedSubmission, paymentDate);
+      await approvePaymentSubmission(submission, paymentDate);
       setSelectedSubmission(null);
       setSelectedBill(null);
+      announce(`Approved ${money(submission.amount)}.`);
       retry();
     } catch (cause) {
       setActionError(
@@ -274,19 +327,41 @@ export default function AdminPaymentsScreen() {
       setActionError("Enter a valid payment date in YYYY-MM-DD format.");
       return;
     }
+    const bill = selectedBill;
+    confirmOnce(
+      `Record ${money(String(amount))} from ${bill.tenantName}, paid ${manualDate}?`,
+      () => void saveManualPayment(bill, amount),
+    );
+  }
+
+  async function saveManualPayment(bill: AdminBill, amount: number) {
     setSaving(true);
     setActionError("");
     try {
-      await recordManualPayment(selectedBill.billId, amount, manualDate);
+      await recordManualPayment(bill.billId, amount, manualDate);
       setManualAmount("");
       setSelectedBill(null);
+      announce(`Recorded ${money(String(amount))} for ${bill.tenantName}.`);
       retry();
     } catch (cause) {
-      setActionError(
-        cause instanceof Error
-          ? cause.message
-          : "Couldn’t record this payment.",
-      );
+      const message =
+        cause instanceof Error ? cause.message : "Couldn’t record this payment.";
+      // The payment may have saved, so show the real balance before a retry.
+      try {
+        const fresh = await withTimeout((signal) => fetchAdminPayments(month, signal));
+        const current = fresh.bills.find((item) => item.billId === bill.billId);
+        if (!current) throw new Error("missing");
+        setBills(fresh.bills);
+        setSubmissions(fresh.submissions);
+        setSelectedBill(current);
+        setActionError(
+          `${message} The outstanding balance is now ${money(current.outstandingBalance)}. Check it before recording again.`,
+        );
+      } catch {
+        setSelectedBill(null);
+        setError(`${message} Refresh and check the balance before recording again.`);
+        setAttempt((value) => value + 1);
+      }
     } finally {
       setSaving(false);
     }
@@ -320,6 +395,8 @@ export default function AdminPaymentsScreen() {
           onRefresh={retry}
           refreshing={loading}
         />
+
+        {notice ? <Text style={styles.body}>{notice}</Text> : null}
 
         <View style={styles.monthRow}>
           <Pressable
@@ -461,11 +538,18 @@ export default function AdminPaymentsScreen() {
       <Modal
         visible={!!selectedBill}
         animationType="slide"
-        onRequestClose={() => setSelectedBill(null)}
+        onRequestClose={closeBill}
       >
         <SafeAreaView style={styles.modalSafe}>
+          <KeyboardAvoidingView
+            style={{ flex: 1 }}
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+          >
           {selectedBill ? (
-            <ScrollView contentContainerStyle={styles.modalContent}>
+            <ScrollView
+              contentContainerStyle={styles.modalContent}
+              keyboardShouldPersistTaps="handled"
+            >
               <View style={styles.modalHeader}>
                 <View style={styles.billCopy}>
                   <Text style={styles.modalTitle}>
@@ -479,7 +563,7 @@ export default function AdminPaymentsScreen() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Close payment details"
-                  onPress={() => setSelectedBill(null)}
+                  onPress={closeBill}
                   style={styles.closeButton}
                 >
                   <Ionicons name="close" size={22} color={c.brown} />
@@ -602,6 +686,7 @@ export default function AdminPaymentsScreen() {
               ) : null}
             </ScrollView>
           ) : null}
+          </KeyboardAvoidingView>
         </SafeAreaView>
       </Modal>
 
@@ -611,8 +696,15 @@ export default function AdminPaymentsScreen() {
         onRequestClose={closeSubmission}
       >
         <SafeAreaView style={styles.modalSafe}>
+          <KeyboardAvoidingView
+            style={{ flex: 1 }}
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+          >
           {selectedSubmission ? (
-            <ScrollView contentContainerStyle={styles.modalContent}>
+            <ScrollView
+              contentContainerStyle={styles.modalContent}
+              keyboardShouldPersistTaps="handled"
+            >
               <View style={styles.modalHeader}>
                 <View style={styles.billCopy}>
                   <Text style={styles.modalTitle}>
@@ -754,6 +846,7 @@ export default function AdminPaymentsScreen() {
               ) : null}
             </ScrollView>
           ) : null}
+          </KeyboardAvoidingView>
         </SafeAreaView>
       </Modal>
 

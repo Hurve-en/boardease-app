@@ -19,6 +19,8 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -41,8 +43,6 @@ const c = {
   green: palette.success,
   red: palette.danger,
 };
-
-const PAYMENT_METHODS = ["GCash", "Maya", "Bank transfer", "Cash"] as const;
 
 function todayInManila() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(
@@ -68,9 +68,6 @@ export default function PaymentSubmissionScreen() {
   const [amount, setAmount] = useState("");
   const [paymentDate, setPaymentDate] = useState(todayInManila());
   const [referenceNumber, setReferenceNumber] = useState("");
-  const [paymentMethod, setPaymentMethod] =
-    useState<(typeof PAYMENT_METHODS)[number]>("GCash");
-  const [methodMenuOpen, setMethodMenuOpen] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [receipt, setReceipt] = useState<ImagePicker.ImagePickerAsset | null>(
     null,
@@ -257,6 +254,15 @@ export default function PaymentSubmissionScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
       <View style={styles.brandHeader}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back to bill"
+          onPress={returnToBill}
+          disabled={saving}
+          hitSlop={14}
+        >
+          <Ionicons name="arrow-back" size={22} color={c.brown} />
+        </Pressable>
         <View style={styles.brand}>
           <LogoMark size={28} />
           <Text style={styles.brandName}>BoardEase</Text>
@@ -274,6 +280,10 @@ export default function PaymentSubmissionScreen() {
         </Text>
       </View>
 
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -326,46 +336,6 @@ export default function PaymentSubmissionScreen() {
             placeholderTextColor={c.muted}
           />
         </Field>
-
-        <View style={styles.fieldWrap}>
-          <Text style={styles.fieldLabel}>Payment method *</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Payment method, ${paymentMethod}`}
-            accessibilityState={{ expanded: methodMenuOpen }}
-            style={styles.selectInput}
-            onPress={() => setMethodMenuOpen((open) => !open)}
-          >
-            <Text style={styles.inputText}>{paymentMethod}</Text>
-            <Ionicons
-              name={methodMenuOpen ? "chevron-up" : "chevron-down"}
-              size={16}
-              color={c.text}
-            />
-          </Pressable>
-          {methodMenuOpen ? (
-            <View style={styles.methodMenu}>
-              {PAYMENT_METHODS.map((method) => (
-                <Pressable
-                  key={method}
-                  style={styles.methodOption}
-                  onPress={() => {
-                    setPaymentMethod(method);
-                    setMethodMenuOpen(false);
-                  }}
-                >
-                  <Text style={styles.inputText}>{method}</Text>
-                  {method === paymentMethod ? (
-                    <Ionicons name="checkmark" size={16} color={c.brown} />
-                  ) : null}
-                </Pressable>
-              ))}
-            </View>
-          ) : null}
-          <Text style={styles.fieldHint}>
-            Select how you sent your payment.
-          </Text>
-        </View>
 
         <Field
           label="Date paid *"
@@ -473,7 +443,7 @@ export default function PaymentSubmissionScreen() {
           style={({ pressed }) => [
             styles.primaryButton,
             pressed && styles.pressed,
-            saving && styles.disabledButton,
+            (saving || !confirmed) && styles.disabledButton,
           ]}
         >
           {saving ? (
@@ -488,6 +458,7 @@ export default function PaymentSubmissionScreen() {
           after owner approval.
         </Text>
       </ScrollView>
+      </KeyboardAvoidingView>
 
       <TenantTabBar active="history" />
     </SafeAreaView>
@@ -646,34 +617,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: 12,
     color: c.muted,
-  },
-  selectInput: {
-    height: 47,
-    borderWidth: 1,
-    borderColor: c.border,
-    borderRadius: radius.control,
-    paddingHorizontal: 14,
-    backgroundColor: c.white,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  methodMenu: {
-    marginTop: 4,
-    borderWidth: 1,
-    borderColor: c.border,
-    borderRadius: radius.control,
-    backgroundColor: c.white,
-    overflow: "hidden",
-  },
-  methodOption: {
-    minHeight: 43,
-    paddingHorizontal: 14,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderBottomWidth: 1,
-    borderBottomColor: c.border,
   },
   proofSection: { marginTop: 21 },
   uploadBox: {

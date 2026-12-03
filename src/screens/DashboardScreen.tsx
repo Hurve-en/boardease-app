@@ -8,6 +8,7 @@ import LogoMark from "@/components/auth/LogoMark";
 import { fonts, palette, radius } from "@/constants/theme";
 import { historyColors } from "@/features/billing-history/theme";
 import { signOut } from "@/lib/auth";
+import { useRefetchOnFocus } from "@/lib/useRefetchOnFocus";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -113,6 +114,8 @@ export default function DashboardScreen() {
     const timer = setTimeout(() => void loadBills(), 0);
     return () => clearTimeout(timer);
   }, [loadBills]);
+
+  useRefetchOnFocus(useCallback(() => void loadBills(true), [loadBills]));
 
   const nextBill = useMemo(() => getNextBill(bills), [bills]);
 
@@ -263,7 +266,7 @@ export default function DashboardScreen() {
                     />
                   </Pressable>
                 </View>
-              ) : (
+              ) : error ? null : (
                 <View style={styles.emptyCard}>
                   <Ionicons
                     name="checkmark-circle-outline"
