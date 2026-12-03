@@ -1,3 +1,4 @@
+import ScreenArea from "@/components/ui/ScreenArea";
 import Notice from "@/components/ui/Notice";
 import { AdminScreenHeader } from "@/components/navigation/AdminScreenHeader";
 import { TenantTabBar } from "@/components/navigation/TenantTabBar";
@@ -27,7 +28,6 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
@@ -166,7 +166,7 @@ export default function NotificationsScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
+    <ScreenArea style={styles.safe} edges={["top", "left", "right"]}>
       {isAdmin ? (
         <View style={styles.adminHeader}>
           <AdminScreenHeader
@@ -306,7 +306,7 @@ export default function NotificationsScreen() {
       ) : (
         <TenantTabBar active="notifications" />
       )}
-    </SafeAreaView>
+    </ScreenArea>
   );
 }
 

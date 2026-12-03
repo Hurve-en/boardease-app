@@ -1,3 +1,4 @@
+import ScreenArea from "@/components/ui/ScreenArea";
 import Notice from "@/components/ui/Notice";
 import { AdminScreenHeader } from "@/components/navigation/AdminScreenHeader";
 import { AdminTabBar } from "@/components/navigation/AdminTabBar";
@@ -381,7 +382,7 @@ export default function AdminPaymentsScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
+    <ScreenArea style={styles.safe} edges={["top", "left", "right"]}>
       <ScrollView contentContainerStyle={styles.content}>
         <AdminScreenHeader
           title="Payments"
@@ -879,7 +880,7 @@ export default function AdminPaymentsScreen() {
           ) : null}
         </View>
       </Modal>
-    </SafeAreaView>
+    </ScreenArea>
   );
 }
 

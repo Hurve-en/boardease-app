@@ -5,6 +5,7 @@ export default function AdminTabsLayout() {
 		<Tabs
 			screenOptions={{
 				headerShown: false,
+				animation: "fade",
 				tabBarStyle: { display: "none" },
 			}}
 		>

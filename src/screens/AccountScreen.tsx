@@ -1,3 +1,4 @@
+import ScreenArea from "@/components/ui/ScreenArea";
 import Notice from "@/components/ui/Notice";
 import LogoMark from "@/components/auth/LogoMark";
 import { TenantTabBar } from "@/components/navigation/TenantTabBar";
@@ -30,7 +31,6 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function AccountScreen() {
   const [data, setData] = useState<TenantAccount | null>(null);
@@ -193,7 +193,7 @@ export default function AccountScreen() {
   const disabled = busy || passwordBusy || savingName || emailBusy || draftName !== null || draftPhone !== null;
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
+    <ScreenArea edges={["top", "left", "right"]} style={styles.screen}>
       <StatusBar style="dark" />
       <KeyboardAvoidingView
         style={styles.loading}
@@ -426,7 +426,7 @@ export default function AccountScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
       <TenantTabBar active="account" />
-    </SafeAreaView>
+    </ScreenArea>
   );
 }
 

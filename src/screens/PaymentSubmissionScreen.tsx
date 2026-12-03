@@ -1,3 +1,4 @@
+import ScreenArea from "@/components/ui/ScreenArea";
 import Notice from "@/components/ui/Notice";
 import { TenantTabBar } from "@/components/navigation/TenantTabBar";
 import { fetchBillingHistory } from "@/features/billing-history/api";
@@ -24,7 +25,6 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import LogoMark from "@/components/auth/LogoMark";
 import { fonts, palette, radius } from "@/constants/theme";
 
@@ -178,18 +178,18 @@ export default function PaymentSubmissionScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.loadingScreen}>
+      <ScreenArea style={styles.loadingScreen}>
         <ActivityIndicator
           color={c.brown}
           accessibilityLabel="Loading payment form"
         />
-      </SafeAreaView>
+      </ScreenArea>
     );
   }
 
   if (!bill) {
     return (
-      <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
+      <ScreenArea style={styles.screen} edges={["top", "left", "right"]}>
         <View style={styles.brandHeader}>
           <View style={styles.brand}>
             <LogoMark size={28} />
@@ -207,7 +207,7 @@ export default function PaymentSubmissionScreen() {
           </Pressable>
         </View>
         <TenantTabBar active="history" />
-      </SafeAreaView>
+      </ScreenArea>
     );
   }
 
@@ -216,7 +216,7 @@ export default function PaymentSubmissionScreen() {
 
   if (success) {
     return (
-      <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
+      <ScreenArea style={styles.screen} edges={["top", "left", "right"]}>
         <View style={styles.brandHeader}>
           <View style={styles.brand}>
             <LogoMark size={28} />
@@ -242,12 +242,12 @@ export default function PaymentSubmissionScreen() {
           </Pressable>
         </View>
         <TenantTabBar active="history" />
-      </SafeAreaView>
+      </ScreenArea>
     );
   }
 
   return (
-    <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
+    <ScreenArea style={styles.screen} edges={["top", "left", "right"]}>
       <View style={styles.brandHeader}>
         <Pressable
           accessibilityRole="button"
@@ -457,7 +457,7 @@ export default function PaymentSubmissionScreen() {
       </KeyboardAvoidingView>
 
       <TenantTabBar active="history" />
-    </SafeAreaView>
+    </ScreenArea>
   );
 }
 

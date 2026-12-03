@@ -1,3 +1,4 @@
+import ScreenArea from "@/components/ui/ScreenArea";
 import Notice from "@/components/ui/Notice";
 import { AdminTabBar } from "@/components/navigation/AdminTabBar";
 import { AdminScreenHeader } from "@/components/navigation/AdminScreenHeader";
@@ -25,7 +26,6 @@ import {
     TextInput,
     View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function AdminAccountScreen() {
     const [data, setData] = useState<AdminAccount | null>(null);
@@ -169,7 +169,7 @@ export default function AdminAccountScreen() {
     const busy = savingName || emailBusy || passwordBusy || signingOut;
 
     return (
-    <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
+    <ScreenArea edges={["top", "left", "right"]} style={styles.screen}>
         <StatusBar style="dark" />
         <KeyboardAvoidingView
             style={styles.fill}
@@ -347,7 +347,7 @@ export default function AdminAccountScreen() {
         </KeyboardAvoidingView>
 
         <AdminTabBar active="profile" />
-        </SafeAreaView>
+        </ScreenArea>
     );
 }
 

@@ -1,3 +1,4 @@
+import ScreenArea from "@/components/ui/ScreenArea";
 import Notice from "@/components/ui/Notice";
 import { fetchBillingHistory } from "@/features/billing-history/api";
 import {
@@ -22,7 +23,6 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 function formatDate(value: string) {
   return new Date(`${value}T00:00:00`).toLocaleDateString("en-PH", {
@@ -64,17 +64,17 @@ export default function BillDetailsScreen() {
 
   if (loading)
     return (
-      <SafeAreaView style={s.center}>
+      <ScreenArea style={s.center}>
         <ActivityIndicator
           color={c.brown}
           accessibilityLabel="Loading bill details"
         />
-      </SafeAreaView>
+      </ScreenArea>
     );
 
   if (error || !bill)
     return (
-      <SafeAreaView style={s.screen}>
+      <ScreenArea style={s.screen}>
         <View style={s.topbar}>
           <Pressable
             onPress={() => router.back()}
@@ -99,12 +99,12 @@ export default function BillDetailsScreen() {
             <Text style={s.retryText}>Try again</Text>
           </Pressable>
         </View>
-      </SafeAreaView>
+      </ScreenArea>
     );
 
   const paid = bill.totalAmount - bill.outstandingBalance;
   return (
-    <SafeAreaView style={s.screen}>
+    <ScreenArea style={s.screen}>
       <View style={s.topbar}>
         <Pressable
           onPress={() => router.back()}
@@ -251,7 +251,7 @@ export default function BillDetailsScreen() {
           </Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </ScreenArea>
   );
 }
 

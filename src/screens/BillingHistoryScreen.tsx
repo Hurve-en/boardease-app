@@ -1,3 +1,4 @@
+import ScreenArea from "@/components/ui/ScreenArea";
 import { TenantTabBar } from "@/components/navigation/TenantTabBar";
 import LogoMark from "@/components/auth/LogoMark";
 import { fonts, palette, radius } from "@/constants/theme";
@@ -35,7 +36,6 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 const previewEnabled =
   __DEV__ && process.env.EXPO_PUBLIC_BILLING_HISTORY_DEMO === "true";
@@ -152,7 +152,7 @@ export default function BillingHistoryScreen({ onBillPress }: Props) {
   );
 
   return (
-    <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
+    <ScreenArea style={styles.screen} edges={["top", "left", "right"]}>
       <StatusBar style="dark" />
       <View style={styles.container} aria-hidden={menu !== null} accessibilityElementsHidden={menu !== null} importantForAccessibility={menu !== null ? "no-hide-descendants" : "auto"}>
         <View style={styles.brandHeader}>
@@ -338,7 +338,7 @@ export default function BillingHistoryScreen({ onBillPress }: Props) {
           else setStatus(value as StatusFilter);
         }}
       />
-    </SafeAreaView>
+    </ScreenArea>
   );
 }
 

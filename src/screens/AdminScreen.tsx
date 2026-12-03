@@ -1,3 +1,4 @@
+import ScreenArea from "@/components/ui/ScreenArea";
 import Notice from "@/components/ui/Notice";
 import { fonts, palette, radius } from "@/constants/theme";
 import { historyColors as c, historyFonts as f } from "@/features/billing-history/theme";
@@ -7,7 +8,6 @@ import { AdminScreenHeader } from "@/components/navigation/AdminScreenHeader";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 const currency = new Intl.NumberFormat("en-PH", {style: "currency", currency: "PHP"});
 
@@ -58,7 +58,7 @@ export default function AdminScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
+    <ScreenArea style={styles.safe} edges={["top", "left", "right"]}>
       <ScrollView contentContainerStyle={styles.content}>
         <AdminScreenHeader title="Dashboard" onRefresh={retryDashboard} refreshing={loading} />
 
@@ -133,7 +133,7 @@ export default function AdminScreen() {
       </ScrollView>
 
       <AdminTabBar active="dashboard" />
-    </SafeAreaView>
+    </ScreenArea>
   );
 }
 

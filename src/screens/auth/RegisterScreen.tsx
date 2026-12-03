@@ -1,3 +1,4 @@
+import ScreenArea from "@/components/ui/ScreenArea";
 import AuthHeader from "@/components/auth/AuthHeader";
 import Notice from "@/components/ui/Notice";
 import PrimaryButton from "@/components/ui/PrimaryButton";
@@ -15,7 +16,6 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function RegisterScreen() {
   const [name, setName] = useState("");
@@ -100,7 +100,7 @@ export default function RegisterScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <ScreenArea style={styles.safe}>
       <KeyboardAvoidingView
         style={styles.keyboardAvoiding}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -185,7 +185,7 @@ export default function RegisterScreen() {
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </ScreenArea>
   );
 }
 

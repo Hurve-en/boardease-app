@@ -5,6 +5,7 @@ export default function TenantTabsLayout() {
 		<Tabs
 			screenOptions={{
 				headerShown: false,
+				animation: "fade",
 				tabBarStyle: { display: "none" },
 			}}
 		>

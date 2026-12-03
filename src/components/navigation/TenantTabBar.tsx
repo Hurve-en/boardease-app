@@ -1,7 +1,7 @@
+import ScreenArea from "@/components/ui/ScreenArea";
 import { InboxTab } from "./InboxTab";
 import { router } from "expo-router";
 import { View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { TabItem, tabBarStyles } from "./TabItem";
 
 const tabs = [
@@ -18,7 +18,7 @@ export function TenantTabBar({
   hidden?: boolean;
 }) {
   return (
-    <SafeAreaView
+    <ScreenArea
       edges={["bottom"]}
       style={tabBarStyles.bar}
       aria-hidden={hidden}
@@ -40,6 +40,6 @@ export function TenantTabBar({
         ))}
         <InboxTab selected={active === "notifications"} />
       </View>
-    </SafeAreaView>
+    </ScreenArea>
   );
 }

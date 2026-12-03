@@ -1,3 +1,4 @@
+import ScreenArea from "@/components/ui/ScreenArea";
 import { TenantTabBar } from "@/components/navigation/TenantTabBar";
 import { fetchBillingHistory } from "@/features/billing-history/api";
 import {
@@ -20,7 +21,6 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 const colors = {
   ...historyColors,
@@ -118,20 +118,20 @@ export default function DashboardScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView style={styles.centered}>
+      <ScreenArea style={styles.centered}>
         <ActivityIndicator
           size="large"
           color={colors.brown}
           accessibilityLabel="Loading dashboard"
         />
         <Text style={styles.loadingText}>Loading your dashboard...</Text>
-      </SafeAreaView>
+      </ScreenArea>
     );
   }
 
   return (
     <View style={styles.screen}>
-      <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+      <ScreenArea style={styles.safeArea} edges={["top", "left", "right"]}>
         <FlatList
           data={bills}
           keyExtractor={(item) => item.id}
@@ -341,7 +341,7 @@ export default function DashboardScreen() {
             <Text style={styles.pullHint}>Pull down to refresh</Text>
           }
         />
-      </SafeAreaView>
+      </ScreenArea>
       <TenantTabBar active="home" />
     </View>
   );

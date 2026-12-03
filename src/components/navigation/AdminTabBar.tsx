@@ -1,6 +1,6 @@
+import ScreenArea from "@/components/ui/ScreenArea";
 import { router } from "expo-router";
 import { View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { InboxTab } from "./InboxTab";
 import { TabItem, tabBarStyles } from "./TabItem";
 
@@ -10,7 +10,7 @@ export function AdminTabBar({
   active: "dashboard" | "payments" | "notifications" | "profile";
 }) {
   return (
-      <SafeAreaView edges={["bottom"]} style={tabBarStyles.bar}>
+      <ScreenArea edges={["bottom"]} style={tabBarStyles.bar}>
         <View
           style={tabBarStyles.tabs}
           accessibilityRole="tablist"
@@ -43,6 +43,6 @@ export function AdminTabBar({
           />
           <InboxTab selected={active === "notifications"} />
         </View>
-      </SafeAreaView>
+      </ScreenArea>
   );
 }
