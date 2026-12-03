@@ -15,6 +15,8 @@ export const palette = {
   inverse: "#FFFFFF",
   border: "#E7E5E1",
   borderStrong: "#D6D2CC",
+  // At least 3:1 on white, for the edges of inputs and checkboxes.
+  borderInput: "#8A837B",
   success: "#2E6B4E",
   successSurface: "#E7F2EB",
   warning: "#855A12",

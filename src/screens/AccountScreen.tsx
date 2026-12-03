@@ -1,3 +1,4 @@
+import Notice from "@/components/ui/Notice";
 import LogoMark from "@/components/auth/LogoMark";
 import { TenantTabBar } from "@/components/navigation/TenantTabBar";
 import { fonts, palette, radius } from "@/constants/theme";
@@ -252,9 +253,7 @@ export default function AccountScreen() {
           ) : null}
           {loadError ? (
             <View style={styles.state}>
-              <Text accessibilityRole="alert" style={styles.body}>
-                {loadError}
-              </Text>
+              <Notice tone="error" message={loadError} />
               <Action
                 label={sessionExpired ? "Sign in again" : "Try again"}
                 disabled={disabled}
@@ -291,12 +290,12 @@ export default function AccountScreen() {
                   <TextInput accessibilityLabel="Display name" style={styles.nameInput}
                     value={draftName} onChangeText={setDraftName} maxLength={120}
                     editable={!savingName} autoCapitalize="words" />
-                  {nameError ? <Text accessibilityRole="alert" style={styles.actionError}>{nameError}</Text> : null}
+                  {nameError ? <Notice tone="error" message={nameError} /> : null}
                   <Text style={styles.cardTitle}>Phone number</Text>
                   <TextInput accessibilityLabel="Phone number" style={styles.nameInput}
                     value={draftPhone ?? ""} onChangeText={setDraftPhone} maxLength={20}
                     editable={!savingName} keyboardType="phone-pad" autoComplete="tel" />
-                  {phoneError ? <Text accessibilityRole="alert" style={styles.actionError}>{phoneError}</Text> : null}
+                  {phoneError ? <Notice tone="error" message={phoneError} /> : null}
                   <Action label={savingName ? "Saving…" : "Save changes"} disabled={savingName} onPress={saveAccountDetails} />
                   <Action label="Cancel" disabled={savingName} onPress={() => { setDraftName(null); setDraftPhone(null); setNameError(""); setPhoneError(""); }} />
                 </View>
@@ -386,11 +385,9 @@ export default function AccountScreen() {
             </SecurityForm>
           )}
           {data && requestedEmail && emailDraft === null ? (
-            <Text accessibilityRole="alert" style={styles.success}>
-              {data.profile.email.toLowerCase() === requestedEmail
+            <Notice tone="success" message={data.profile.email.toLowerCase() === requestedEmail
                 ? "Your sign-in email has been updated."
-                : "Check your inboxes for confirmation instructions, then refresh Account."}
-            </Text>
+                : "Check your inboxes for confirmation instructions, then refresh Account."} />
           ) : null}
           <View style={styles.securityRow}>
             <Action
@@ -414,14 +411,10 @@ export default function AccountScreen() {
             ) : null}
           </View>
           {passwordSaved ? (
-            <Text accessibilityRole="alert" style={styles.success}>
-              Your password has been changed.
-            </Text>
+            <Notice tone="success" message={"Your password has been changed."} />
           ) : null}
           {actionError ? (
-            <Text accessibilityRole="alert" style={styles.actionError}>
-              {actionError}
-            </Text>
+            <Notice tone="error" message={actionError} />
           ) : null}
           <View style={styles.signOut}>
             <Action
@@ -545,7 +538,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   avatarText: { fontFamily: f.bold, fontSize: 13, color: c.brown },
-  nameInput: { minHeight: 44, borderWidth: 1, borderColor: "transparent", borderRadius: radius.pill, paddingHorizontal: 16, color: c.text, fontFamily: fonts.regular, backgroundColor: palette.surfaceMuted },
+  nameInput: { minHeight: 48, borderWidth: 1, borderColor: palette.borderInput, borderRadius: radius.pill, paddingHorizontal: 16, color: c.text, fontFamily: fonts.regular, backgroundColor: palette.surfaceMuted },
   profileText: { flex: 1, gap: 4 },
   profileName: { fontFamily: fonts.semibold, fontSize: 16, color: c.text },
   card: {
@@ -576,7 +569,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 12,
     backgroundColor: c.white,
-    minHeight: 44,
+    minHeight: 48,
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderWidth: 1,
@@ -604,27 +597,8 @@ const styles = StyleSheet.create({
   },
   signOut: { marginTop: 18 },
   state: { marginTop: 24, padding: 16, gap: 16 },
-  success: {
-    marginTop: 12,
-    padding: 12,
-    backgroundColor: palette.successSurface,
-    borderRadius: radius.card,
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    color: palette.success,
-  },
-  actionError: {
-    marginTop: 12,
-    padding: 12,
-    borderRadius: radius.card,
-    backgroundColor: palette.dangerSurface,
-    fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 19,
-    color: palette.danger,
-  },
   refresh: {
-    minHeight: 44,
+    minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
     marginTop: 12,

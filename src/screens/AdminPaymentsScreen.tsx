@@ -1,3 +1,4 @@
+import Notice from "@/components/ui/Notice";
 import { AdminScreenHeader } from "@/components/navigation/AdminScreenHeader";
 import { AdminTabBar } from "@/components/navigation/AdminTabBar";
 import { palette, radius } from "@/constants/theme";
@@ -149,6 +150,16 @@ export default function AdminPaymentsScreen() {
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
   const confirmation = useRef(0);
+  const [reduceMotion, setReduceMotion] = useState(false);
+
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
+    const subscription = AccessibilityInfo.addEventListener(
+      "reduceMotionChanged",
+      setReduceMotion,
+    );
+    return () => subscription.remove();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -215,7 +226,6 @@ export default function AdminPaymentsScreen() {
 
   function announce(message: string) {
     setNotice(message);
-    AccessibilityInfo.announceForAccessibility(message);
   }
 
   // Closing mid-save would put the result under whichever bill opens next.
@@ -396,12 +406,13 @@ export default function AdminPaymentsScreen() {
           refreshing={loading}
         />
 
-        {notice ? <Text style={styles.body}>{notice}</Text> : null}
+        {notice ? <Notice tone="success" message={notice} /> : null}
 
         <View style={styles.monthRow}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Previous month"
+            hitSlop={6}
             onPress={() => changeMonth(shiftMonth(month, -1))}
             style={styles.monthButton}
           >
@@ -411,6 +422,7 @@ export default function AdminPaymentsScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Next month"
+            hitSlop={6}
             onPress={() => changeMonth(shiftMonth(month, 1))}
             style={styles.monthButton}
           >
@@ -427,6 +439,8 @@ export default function AdminPaymentsScreen() {
           {(["all", "unpaid", "partial", "paid"] as const).map((value) => (
             <Pressable
               key={value}
+              accessibilityRole="button"
+              accessibilityState={{ selected: filter === value }}
               onPress={() => setFilter(value)}
               style={[styles.filter, filter === value && styles.filterSelected]}
             >
@@ -451,10 +465,8 @@ export default function AdminPaymentsScreen() {
           </View>
         ) : error ? (
           <View style={styles.state}>
-            <Text accessibilityRole="alert" style={styles.error}>
-              {error}
-            </Text>
-            <Pressable onPress={retry} style={styles.retry}>
+            <Notice tone="error" message={error} />
+            <Pressable accessibilityRole="button" onPress={retry} style={styles.retry}>
               <Text style={styles.retryText}>Try again</Text>
             </Pressable>
           </View>
@@ -470,6 +482,7 @@ export default function AdminPaymentsScreen() {
               return (
                 <Pressable
                   key={bill.billId}
+                  accessibilityRole="button"
                   onPress={() => {
                     setSelectedBill(bill);
                     setManualAmount("");
@@ -537,7 +550,7 @@ export default function AdminPaymentsScreen() {
 
       <Modal
         visible={!!selectedBill}
-        animationType="slide"
+        animationType={reduceMotion ? "none" : "slide"}
         onRequestClose={closeBill}
       >
         <SafeAreaView style={styles.modalSafe}>
@@ -601,6 +614,7 @@ export default function AdminPaymentsScreen() {
                 selectedBillSubmissions.map((submission) => (
                   <Pressable
                     key={submission.submissionId}
+                    accessibilityRole="button"
                     onPress={() => openSubmission(submission)}
                     style={({ pressed }) => [
                       styles.receiptCard,
@@ -656,6 +670,7 @@ export default function AdminPaymentsScreen() {
                     value={manualAmount}
                     onChangeText={setManualAmount}
                     placeholder="Amount in PHP"
+                    placeholderTextColor={c.muted}
                     style={styles.input}
                   />
                   <TextInput
@@ -663,9 +678,12 @@ export default function AdminPaymentsScreen() {
                     value={manualDate}
                     onChangeText={setManualDate}
                     placeholder="YYYY-MM-DD"
+                    placeholderTextColor={c.muted}
                     style={styles.input}
                   />
                   <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: saving, busy: saving }}
                     disabled={saving}
                     onPress={() => void submitManualPayment()}
                     style={({ pressed }) => [
@@ -680,9 +698,7 @@ export default function AdminPaymentsScreen() {
                 </View>
               ) : null}
               {actionError ? (
-                <Text accessibilityRole="alert" style={styles.error}>
-                  {actionError}
-                </Text>
+                <Notice tone="error" message={actionError} />
               ) : null}
             </ScrollView>
           ) : null}
@@ -692,7 +708,7 @@ export default function AdminPaymentsScreen() {
 
       <Modal
         visible={!!selectedSubmission}
-        animationType="slide"
+        animationType={reduceMotion ? "none" : "slide"}
         onRequestClose={closeSubmission}
       >
         <SafeAreaView style={styles.modalSafe}>
@@ -782,10 +798,11 @@ export default function AdminPaymentsScreen() {
                 <View style={styles.detailCard}>
                   <Text style={styles.sectionTitle}>Review this receipt</Text>
                   <TextInput
-                    accessibilityLabel="Review note"
                     value={reviewNote}
                     onChangeText={setReviewNote}
                     placeholder="Note for the tenant (optional)"
+                    placeholderTextColor={c.muted}
+                    accessibilityLabel="Note for the tenant"
                     multiline
                     style={[styles.input, styles.noteInput]}
                   />
@@ -794,10 +811,13 @@ export default function AdminPaymentsScreen() {
                     value={paymentDate}
                     onChangeText={setPaymentDate}
                     placeholder="YYYY-MM-DD"
+                    placeholderTextColor={c.muted}
                     style={styles.input}
                   />
                   {selectedSubmission.status === "pending" ? (
                     <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ disabled: saving, busy: saving }}
                       disabled={saving}
                       onPress={() => void approveSubmission()}
                       style={({ pressed }) => [
@@ -811,6 +831,8 @@ export default function AdminPaymentsScreen() {
                     </Pressable>
                   ) : (
                     <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ disabled: saving, busy: saving }}
                       disabled={saving}
                       onPress={() => void markSubmission("pending")}
                       style={({ pressed }) => [
@@ -825,6 +847,8 @@ export default function AdminPaymentsScreen() {
                   )}
                   {selectedSubmission.status === "pending" ? (
                     <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ disabled: saving, busy: saving }}
                       disabled={saving}
                       onPress={() => void markSubmission("needs_update")}
                       style={({ pressed }) => [
@@ -838,9 +862,7 @@ export default function AdminPaymentsScreen() {
                     </Pressable>
                   ) : null}
                   {actionError ? (
-                    <Text accessibilityRole="alert" style={styles.error}>
-                      {actionError}
-                    </Text>
+                    <Notice tone="error" message={actionError} />
                   ) : null}
                 </View>
               ) : null}
@@ -913,9 +935,11 @@ const styles = StyleSheet.create({
     borderColor: c.border,
   },
   month: { fontFamily: f.bold, fontSize: 15, color: c.text },
-  filterScroll: { height: 40, flexGrow: 0, marginBottom: 10 },
+  filterScroll: { minHeight: 48, flexGrow: 0, marginBottom: 10 },
   filters: { alignItems: "center", gap: 8 },
   filter: {
+    minHeight: 48,
+    justifyContent: "center",
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: radius.pill,
@@ -1005,6 +1029,8 @@ const styles = StyleSheet.create({
     color: palette.danger,
   },
   retry: {
+    minHeight: 48,
+    justifyContent: "center",
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: radius.pill,
@@ -1028,8 +1054,8 @@ const styles = StyleSheet.create({
   },
   modalTitle: { fontFamily: f.bold, fontSize: 20, color: c.text },
   closeButton: {
-    width: 36,
-    height: 36,
+    width: 48,
+    height: 48,
     borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
@@ -1102,10 +1128,10 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   input: {
-    minHeight: 44,
+    minHeight: 48,
     borderRadius: radius.control,
     borderWidth: 1,
-    borderColor: c.border,
+    borderColor: palette.borderInput,
     paddingHorizontal: 12,
     fontFamily: f.regular,
     fontSize: 13,
@@ -1114,7 +1140,7 @@ const styles = StyleSheet.create({
   },
   noteInput: { minHeight: 76, textAlignVertical: "top", paddingTop: 12 },
   primaryButton: {
-    minHeight: 44,
+    minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.pill,
@@ -1123,7 +1149,7 @@ const styles = StyleSheet.create({
   },
   primaryButtonLabel: { fontFamily: f.bold, fontSize: 13, color: c.white },
   secondaryButton: {
-    minHeight: 44,
+    minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.pill,

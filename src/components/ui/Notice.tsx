@@ -1,6 +1,7 @@
 import { fonts, palette, radius } from "@/constants/theme";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { StyleSheet, Text, View } from "react-native";
+import { useEffect } from "react";
+import { AccessibilityInfo, Platform, StyleSheet, Text, View } from "react-native";
 
 const tones = {
   error: { icon: "alert-circle-outline", fg: palette.danger, bg: palette.dangerSurface },
@@ -10,8 +11,12 @@ const tones = {
 
 export default function Notice({ tone, message }: { tone: keyof typeof tones; message: string }) {
   const t = tones[tone];
+  // Android reads the live region itself; iOS needs an explicit announcement.
+  useEffect(() => {
+    if (Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(message);
+  }, [message]);
   return (
-    <View style={[styles.box, { backgroundColor: t.bg }]} accessibilityRole="alert">
+    <View style={[styles.box, { backgroundColor: t.bg }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
       <Ionicons name={t.icon} size={17} color={t.fg} style={styles.icon} />
       <Text style={[styles.text, { color: t.fg }]}>{message}</Text>
     </View>

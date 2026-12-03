@@ -1,3 +1,4 @@
+import Notice from "@/components/ui/Notice";
 import { AdminTabBar } from "@/components/navigation/AdminTabBar";
 import { AdminScreenHeader } from "@/components/navigation/AdminScreenHeader";
 import { ChangePasswordForm } from "@/features/account/ChangePasswordForm";
@@ -199,9 +200,7 @@ export default function AdminAccountScreen() {
 
             {error ? (
                 <View style={styles.state}>
-                <Text accessibilityRole="alert" style={styles.error}>
-                    {error}
-                </Text>
+                <Notice tone="error" message={error} />
                 <Action
                     label="Try again"
                     disabled={busy}
@@ -244,9 +243,7 @@ export default function AdminAccountScreen() {
                         autoCapitalize="words"
                     />
                     {nameError ? (
-                        <Text accessibilityRole="alert" style={styles.error}>
-                        {nameError}
-                        </Text>
+                        <Notice tone="error" message={nameError} />
                     ) : null}
                     <Action
                         label={savingName ? "Saving…" : "Save changes"}
@@ -301,9 +298,7 @@ export default function AdminAccountScreen() {
                 ) : null}
 
                 {emailMessage ? (
-                    <Text accessibilityRole="alert" style={styles.success}>
-                    {emailMessage}
-                    </Text>
+                    <Notice tone="success" message={emailMessage} />
                 ) : null}
 
                 <View style={styles.spaced}>
@@ -324,17 +319,13 @@ export default function AdminAccountScreen() {
                 </View>
 
                 {passwordSaved ? (
-                    <Text accessibilityRole="alert" style={styles.success}>
-                    Your password has been changed.
-                    </Text>
+                    <Notice tone="success" message={"Your password has been changed."} />
                 ) : null}
                 </>
             ) : null}
 
                 {signOutError ? (
-                    <Text accessibilityRole="alert" style={styles.error}>
-                    {signOutError}
-                    </Text>
+                    <Notice tone="error" message={signOutError} />
                 ) : null}
 
                 <View style={styles.spaced}>
@@ -401,7 +392,9 @@ const styles = StyleSheet.create({
     body: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: palette.textSecondary },
     label: { fontFamily: fonts.semibold, fontSize: 14, color: palette.text },
     input: {
-        minHeight: 44,
+        minHeight: 48,
+        borderWidth: 1,
+        borderColor: palette.borderInput,
         paddingHorizontal: 14,
         borderRadius: radius.pill,
         backgroundColor: palette.surfaceMuted,
@@ -410,7 +403,7 @@ const styles = StyleSheet.create({
         },
     sectionTitle: { marginTop: 12, fontFamily: fonts.semibold, fontSize: 16, color: palette.text },
     action: {
-        minHeight: 46,
+        minHeight: 48,
         paddingHorizontal: 16,
         borderRadius: radius.pill,
         borderWidth: 1,
@@ -421,8 +414,6 @@ const styles = StyleSheet.create({
     },
     actionText: { fontFamily: fonts.semibold, fontSize: 14, color: palette.text },
     state: { padding: 16, gap: 12, alignItems: "center" },
-    error: { padding: 12, borderRadius: radius.card, color: palette.danger, backgroundColor: palette.dangerSurface },
-    success: { padding: 12, borderRadius: radius.card, color: palette.success, backgroundColor: palette.successSurface },
     spaced: { marginTop: 8, gap: 10 },
     pressed: { opacity: 0.7 },
 });

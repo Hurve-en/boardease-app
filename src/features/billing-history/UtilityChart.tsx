@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: f.bold, fontSize: 15, color: c.text },
   range: { fontFamily: f.regular, fontSize: 12, color: c.muted },
   segments: { flexDirection: "row", backgroundColor: palette.surfaceSubtle, padding: 2, borderRadius: 8, marginTop: 10, borderWidth: 1, borderColor: c.border },
-  segment: { flex: 1, minHeight: 36, padding: 8, alignItems: "center", justifyContent: "center", borderRadius: 6 },
+  segment: { flex: 1, minHeight: 48, padding: 8, alignItems: "center", justifyContent: "center", borderRadius: 6 },
   selected: { backgroundColor: c.white, shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
   segmentText: { fontFamily: f.regular, fontSize: 13, color: c.muted },
   selectedText: { fontFamily: f.bold, color: c.text },

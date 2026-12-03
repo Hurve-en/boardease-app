@@ -1,3 +1,4 @@
+import Notice from "@/components/ui/Notice";
 import { AdminScreenHeader } from "@/components/navigation/AdminScreenHeader";
 import { TenantTabBar } from "@/components/navigation/TenantTabBar";
 import { AdminTabBar } from "@/components/navigation/AdminTabBar";
@@ -11,7 +12,7 @@ import {
   loadInbox,
   markRead,
   type Inbox,
-  type Notice,
+  type Notice as InboxNotice,
 } from "@/lib/notifications";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Notifications from "expo-notifications";
@@ -101,7 +102,7 @@ export default function NotificationsScreen() {
     }, [refresh]),
   );
 
-  function open(item: Notice) {
+  function open(item: InboxNotice) {
     // Mark as read on screen right away, and tell the server in the background
     if (!item.readAt) {
       setPage((current) =>
@@ -179,6 +180,7 @@ export default function NotificationsScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Go back"
+            hitSlop={6}
             onPress={() =>
               router.canGoBack() ? router.back() : router.replace("/")
             }
@@ -204,10 +206,8 @@ export default function NotificationsScreen() {
 
       {error ? (
         <View style={styles.errorBox}>
-          <Text accessibilityRole="alert" style={styles.error}>
-            {error}
-          </Text>
-          <Pressable onPress={() => refresh()} style={styles.retry}>
+          <Notice tone="error" message={error} />
+          <Pressable accessibilityRole="button" onPress={() => refresh()} style={styles.retry}>
             <Text style={styles.retryText}>Try again</Text>
           </Pressable>
         </View>
@@ -411,13 +411,9 @@ const styles = StyleSheet.create({
   },
   emptyTitle: { fontFamily: f.bold, fontSize: 15, color: c.text },
   errorBox: { alignItems: "center", gap: 12, padding: 16 },
-  error: {
-    fontFamily: f.regular,
-    fontSize: 13,
-    lineHeight: 20,
-    color: palette.danger,
-  },
   retry: {
+    minHeight: 48,
+    justifyContent: "center",
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: radius.pill,

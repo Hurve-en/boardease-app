@@ -134,7 +134,7 @@ export default function DashboardScreen() {
 
   return (
     <View style={styles.screen}>
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
         <FlatList
           data={bills}
           keyExtractor={(item) => item.id}
@@ -174,7 +174,7 @@ export default function DashboardScreen() {
               </View>
 
               {error ? (
-                <View style={styles.errorCard} accessibilityRole="alert">
+                <View style={styles.errorCard} accessibilityRole="alert" accessibilityLiveRegion="polite">
                   <Ionicons
                     name="cloud-offline-outline"
                     size={19}
