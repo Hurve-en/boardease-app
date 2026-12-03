@@ -1,5 +1,4 @@
 import Notice from "@/components/ui/Notice";
-import { useRefetchOnFocus } from "@/lib/useRefetchOnFocus";
 import { fetchBillingHistory } from "@/features/billing-history/api";
 import {
   billMonthLabel,
@@ -40,18 +39,15 @@ export default function BillDetailsScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // A silent reload keeps what is on screen, including when it fails.
-  const load = useCallback(async (silent = false) => {
-    if (!silent) {
-      setLoading(true);
-      setError(null);
-    }
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
     try {
       const history = await fetchBillingHistory(new AbortController().signal);
       setTenant(history.tenant);
       setBill(history.bills.find((item) => item.billId === billId) ?? null);
     } catch (caught) {
-      if (!silent) setError(
+      setError(
         caught instanceof Error
           ? caught.message
           : "We couldn’t load this bill.",
@@ -65,8 +61,6 @@ export default function BillDetailsScreen() {
     const timer = setTimeout(() => void load(), 0);
     return () => clearTimeout(timer);
   }, [load]);
-
-  useRefetchOnFocus(useCallback(() => void load(true), [load]));
 
   if (loading)
     return (
