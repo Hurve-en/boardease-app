@@ -24,11 +24,6 @@ import {
 import {
   historyColors as c,
 } from "@/features/billing-history/theme";
-import {
-  Inter_400Regular,
-  Inter_700Bold,
-  useFonts,
-} from "@expo-google-fonts/inter";
 import { StatusBar } from "expo-status-bar";
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -54,10 +49,6 @@ const statusOptions = [
 type Props = { onBillPress?: (billId: string) => void };
 
 export default function BillingHistoryScreen({ onBillPress }: Props) {
-  const [fontsLoaded, fontError] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
   const [data, setData] = useState<BillingHistory | null>(
     previewEnabled ? previewHistory : null,
   );
@@ -166,17 +157,6 @@ export default function BillingHistoryScreen({ onBillPress }: Props) {
     ),
     [openBill],
   );
-
-  if (!fontsLoaded && !fontError)
-    return (
-      <SafeAreaView style={styles.screen}>
-        <ActivityIndicator
-          style={styles.loading}
-          color={c.brown}
-          accessibilityLabel="Loading billing history"
-        />
-      </SafeAreaView>
-    );
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>

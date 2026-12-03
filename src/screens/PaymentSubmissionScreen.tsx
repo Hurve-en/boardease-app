@@ -8,11 +8,6 @@ import {
   type HistoryBill,
 } from "@/features/billing-history/model";
 import { submitPayment } from "@/lib/payments";
-import {
-  Inter_400Regular,
-  Inter_700Bold,
-  useFonts,
-} from "@expo-google-fonts/inter";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as ImagePicker from "expo-image-picker";
 import { router, useLocalSearchParams } from "expo-router";
@@ -62,7 +57,6 @@ function displayDate(value: string) {
 
 export default function PaymentSubmissionScreen() {
   const { billId } = useLocalSearchParams<{ billId: string }>();
-  const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_700Bold });
   const [bill, setBill] = useState<HistoryBill | null>(null);
   const [tenant, setTenant] = useState<BillingHistory["tenant"] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -182,7 +176,7 @@ export default function PaymentSubmissionScreen() {
     }
   }
 
-  if (!fontsLoaded || loading) {
+  if (loading) {
     return (
       <SafeAreaView style={styles.loadingScreen}>
         <ActivityIndicator

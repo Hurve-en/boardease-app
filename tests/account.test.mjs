@@ -10,7 +10,7 @@ function moduleAt(file, dependencies, globals = {}) {
   const exports = {};
   const source = readFileSync(new URL(file, import.meta.url), 'utf8');
   vm.runInNewContext(ts.transpileModule(source, {compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,
-    {exports, require: name => { if (name in dependencies) return dependencies[name]; throw new Error(name); }, Error, ...globals});
+    {exports, require: name => { if (name === '@/lib/baseUrl') return {apiBaseUrl: () => globals.process.env.EXPO_PUBLIC_API_URL.replace(/\/+$/, '')}; if (name in dependencies) return dependencies[name]; throw new Error(name); }, Error, ...globals});
   return exports;
 }
 test('account accepts absent tenancy/owner, rejects incomplete or malformed profiles', () => {
@@ -136,23 +136,29 @@ test('password transport failures do not report success or attempt a save after 
   assert.equal(updates,1);
 });
 
-test('email changes validate input and distinguish a pending address from a confirmed one', async () => {
+test('email changes check the current password, validate input and report confirmation', async () => {
   const requests = [];
   let verified = 'current@example.test';
   const {requestEmailChange} = moduleAt('../src/features/account/email.ts', {
-    '@/lib/supabase': {supabase: {auth: {updateUser: async input => {
-      requests.push(JSON.parse(JSON.stringify(input)));
-      return {data: {user: {email: verified}}, error: null};
-    }}}},
+    '@/lib/supabase': {supabase: {auth: {
+      getUser: async () => ({data: {user: {email: 'current@example.test'}}, error: null}),
+      signInWithPassword: async ({password}) => ({error: password === 'right' ? null : {message: 'bad'}}),
+      updateUser: async input => {
+        requests.push(JSON.parse(JSON.stringify(input)));
+        return {data: {user: {email: verified}}, error: null};
+      },
+    }}},
   });
   for (const value of ['invalid', ' CURRENT@example.test ']) {
-    await assert.rejects(requestEmailChange(verified, value));
+    await assert.rejects(requestEmailChange(verified, value, 'right'));
   }
+  await assert.rejects(requestEmailChange(verified, 'next@example.test', ''), /current password/);
+  await assert.rejects(requestEmailChange(verified, 'next@example.test', 'wrong'), /current password/);
   assert.equal(requests.length, 0);
-  assert.equal((await requestEmailChange(verified, ' Next@example.test ')).confirmed, false);
+  assert.equal((await requestEmailChange(verified, ' Next@example.test ', 'right')).confirmed, false);
   assert.deepEqual(requests[0], {email: 'next@example.test'});
   verified = 'next@example.test';
-  assert.equal((await requestEmailChange('current@example.test', verified)).confirmed, true);
+  assert.equal((await requestEmailChange('current@example.test', verified, 'right')).confirmed, true);
 });
 
 test("phone save returns the server's normalised number and rejects an empty reply", async () => {

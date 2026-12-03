@@ -16,6 +16,7 @@ function adapter(token, response) {
   vm.runInNewContext(compiled, {
     exports,
     require(name) {
+      if (name === '@/lib/baseUrl') return {apiBaseUrl: () => 'http://backend.test'};
       if (name === '@/lib/auth') return {getAccessToken: async () => token};
       if (name === './model') return {parseBillingHistory};
       if (name === './errors') return {BillingHistorySessionError};

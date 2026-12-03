@@ -117,7 +117,6 @@ export default function RootLayout() {
 
       <Stack.Protected guard={authState.signedIn && authState.role !== "admin"}>
         <Stack.Screen name="(tenant)" />
-        <Stack.Screen name="dashboard" />
       </Stack.Protected>
 
       <Stack.Protected guard={authState.signedIn}>

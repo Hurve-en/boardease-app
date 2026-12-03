@@ -1,3 +1,4 @@
+import { apiBaseUrl } from "@/lib/baseUrl";
 import { getAccessToken } from "@/lib/auth";
 import { parseAccount } from "./model";
 
@@ -9,7 +10,7 @@ async function requestAccount(
   signal: AbortSignal,
   update?: { name: string } | { phone: string },
 ) {
-  const base = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+  const base = apiBaseUrl();
   if (!base) throw new Error("Account information is unavailable. Please try again later.");
 
   const token = await getAccessToken();

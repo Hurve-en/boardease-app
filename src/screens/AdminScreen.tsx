@@ -5,7 +5,6 @@ import { fetchAdminDashboard, type AdminDashboardData } from "@/features/admin-d
 import { AdminTabBar } from "@/components/navigation/AdminTabBar";
 import { AdminScreenHeader } from "@/components/navigation/AdminScreenHeader";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Inter_400Regular, Inter_700Bold, useFonts } from "@expo-google-fonts/inter";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -32,7 +31,6 @@ function monthLabel(value: string) {
 }
 
 export default function AdminScreen() {
-  const [fontsLoaded, fontError] = useFonts({Inter_400Regular, Inter_700Bold});
   const [data, setData] = useState<AdminDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -57,10 +55,6 @@ export default function AdminScreen() {
     setLoading(true);
     setError("");
     setAttempt((value) => value + 1);
-  }
-
-  if (!fontsLoaded && !fontError) {
-    return <View style={styles.loading}><ActivityIndicator accessibilityLabel="Loading admin dashboard" /></View>;
   }
 
   return (

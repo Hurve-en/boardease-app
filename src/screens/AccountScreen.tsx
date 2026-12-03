@@ -14,11 +14,6 @@ import {
   historyFonts as f,
 } from "@/features/billing-history/theme";
 import { signOut } from "@/lib/auth";
-import {
-  Inter_400Regular,
-  Inter_700Bold,
-  useFonts,
-} from "@expo-google-fonts/inter";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -38,10 +33,6 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function AccountScreen() {
-  const [fontsLoaded, fontError] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
   const [data, setData] = useState<TenantAccount | null>(null);
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
@@ -58,6 +49,7 @@ export default function AccountScreen() {
   const [nameError, setNameError] = useState("");
   const saving = useRef(false);
   const [emailDraft, setEmailDraft] = useState<string | null>(null);
+  const [emailPassword, setEmailPassword] = useState("");
   const [emailBusy, setEmailBusy] = useState(false);
   const [emailError, setEmailError] = useState("");
   const [requestedEmail, setRequestedEmail] = useState("");
@@ -151,8 +143,9 @@ export default function AccountScreen() {
     setEmailBusy(true);
     setEmailError("");
     try {
-      const { email, confirmed } = await requestEmailChange(data.profile.email, emailDraft);
+      const { email, confirmed } = await requestEmailChange(data.profile.email, emailDraft, emailPassword);
       setEmailDraft(null);
+      setEmailPassword("");
       setRequestedEmail(email);
       if (confirmed) setAttempt(value => value + 1);
     } catch (error) {
@@ -198,17 +191,6 @@ export default function AccountScreen() {
   const contacts = ownerContacts(data?.owner ?? null);
   const avatar = data ? initials(data.profile.name) : "";
   const disabled = busy || passwordBusy || savingName || emailBusy || draftName !== null || draftPhone !== null;
-
-  if (!fontsLoaded && !fontError)
-    return (
-      <SafeAreaView style={styles.screen}>
-        <ActivityIndicator
-          style={styles.loading}
-          color={c.brown}
-          accessibilityLabel="Loading account"
-        />
-      </SafeAreaView>
-    );
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
@@ -374,13 +356,19 @@ export default function AccountScreen() {
           )}
           {data && emailDraft !== null && (
             <SecurityForm busy={emailBusy} error={emailError} onSubmit={submitEmail}
-              onCancel={() => setEmailDraft(null)} submitLabel={emailBusy ? "Sending…" : "Request email change"}
+              onCancel={() => { setEmailDraft(null); setEmailPassword(""); }} submitLabel={emailBusy ? "Sending…" : "Request email change"}
               description="Enter your new sign-in email. Check your inboxes for confirmation instructions.">
               <View style={securityStyles.field}>
                 <Text style={securityStyles.label}>New sign-in email</Text>
                 <TextInput accessibilityLabel="New sign-in email" style={securityStyles.input}
                   value={emailDraft} onChangeText={setEmailDraft} autoCapitalize="none"
                   keyboardType="email-address" autoCorrect={false} editable={!emailBusy} />
+              </View>
+              <View style={securityStyles.field}>
+                <Text style={securityStyles.label}>Current password</Text>
+                <TextInput accessibilityLabel="Current password" style={securityStyles.input}
+                  value={emailPassword} onChangeText={setEmailPassword} secureTextEntry autoCapitalize="none"
+                  autoComplete="current-password" editable={!emailBusy} />
               </View>
             </SecurityForm>
           )}
