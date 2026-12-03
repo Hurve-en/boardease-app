@@ -34,7 +34,8 @@ export default function PrimaryButton({ title, onPress, icon, disabled = false, 
 
 const styles = StyleSheet.create({
   button: {
-    height: 48,
+    minHeight: 48,
+    paddingVertical: 10,
     borderRadius: radius.pill,
     flexDirection: "row",
     gap: 8,

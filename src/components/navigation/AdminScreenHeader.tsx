@@ -29,6 +29,7 @@ export function AdminScreenHeader({
         </Text>
         {onRefresh ? (
           <Pressable
+            hitSlop={6}
             accessibilityRole="button"
             accessibilityLabel={refreshing ? "Refreshing" : `Refresh ${title.toLowerCase()}`}
             accessibilityState={{ disabled: refreshing, busy: refreshing }}

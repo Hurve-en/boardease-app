@@ -1,3 +1,4 @@
+import Notice from "@/components/ui/Notice";
 import { useRefetchOnFocus } from "@/lib/useRefetchOnFocus";
 import { fetchBillingHistory } from "@/features/billing-history/api";
 import {
@@ -91,6 +92,7 @@ export default function BillDetailsScreen() {
             onPress={() => router.back()}
             accessibilityRole="button"
             accessibilityLabel="Go back"
+          hitSlop={14}
           >
             <Ionicons name="arrow-back" size={20} color={palette.text} />
           </Pressable>
@@ -100,10 +102,12 @@ export default function BillDetailsScreen() {
           <Text style={s.sectionTitle}>
             {error ? "Couldn’t load this bill" : "Bill not found"}
           </Text>
-          <Text style={s.muted}>
-            {error ?? "This bill may no longer be available."}
-          </Text>
-          <Pressable onPress={() => void load()} style={s.retry}>
+          {error ? (
+            <Notice tone="error" message={error} />
+          ) : (
+            <Text style={s.muted}>This bill may no longer be available.</Text>
+          )}
+          <Pressable accessibilityRole="button" onPress={() => void load()} style={s.retry}>
             <Text style={s.retryText}>Try again</Text>
           </Pressable>
         </View>
@@ -118,6 +122,7 @@ export default function BillDetailsScreen() {
           onPress={() => router.back()}
           accessibilityRole="button"
           accessibilityLabel="Go back"
+          hitSlop={14}
         >
           <Ionicons name="arrow-back" size={20} color={palette.text} />
         </Pressable>
@@ -353,7 +358,7 @@ const s = StyleSheet.create({
     gap: 8,
   },
   muted: { flex: 1, fontFamily: fonts.regular, fontSize: 13, color: palette.muted, lineHeight: 19 },
-  retry: { alignSelf: "flex-start", paddingHorizontal: 16, paddingVertical: 10, backgroundColor: palette.primary, borderRadius: radius.pill },
+  retry: { minHeight: 48, justifyContent: "center", alignSelf: "flex-start", paddingHorizontal: 16, paddingVertical: 10, backgroundColor: palette.primary, borderRadius: radius.pill },
   retryText: { fontFamily: fonts.semibold, color: palette.inverse, fontSize: 13 },
   roomNotice: {
     flexDirection: "row",

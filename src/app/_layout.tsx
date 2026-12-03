@@ -10,6 +10,7 @@ import {
 	useFonts,
 } from "@expo-google-fonts/inter-tight";
 import * as Notifications from "expo-notifications";
+import { StatusBar } from "expo-status-bar";
 import { Stack, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Platform, View } from "react-native";
@@ -102,6 +103,7 @@ export default function RootLayout() {
 
   return (
     <AuthStateContext.Provider value={authState}>
+      <StatusBar style="dark" />
       <Stack
         screenOptions={{
           headerShown: false,

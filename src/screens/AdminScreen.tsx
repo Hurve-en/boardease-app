@@ -1,3 +1,4 @@
+import Notice from "@/components/ui/Notice";
 import { fonts, palette, radius } from "@/constants/theme";
 import { historyColors as c, historyFonts as f } from "@/features/billing-history/theme";
 import { fetchAdminDashboard, type AdminDashboardData } from "@/features/admin-dashboard/api";
@@ -74,8 +75,8 @@ export default function AdminScreen() {
           </View>
         ) : error ? (
           <View style={styles.state}>
-            <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
-            <Pressable onPress={retryDashboard} style={styles.retry}>
+            <Notice tone="error" message={error} />
+            <Pressable accessibilityRole="button" onPress={retryDashboard} style={styles.retry}>
               <Text style={styles.retryText}>Try again</Text>
             </Pressable>
           </View>
@@ -168,7 +169,6 @@ const styles = StyleSheet.create({
   paymentAmount: {fontFamily: f.bold, fontSize: 14, color: palette.success, fontVariant: ["tabular-nums"]},
   state: {flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 20},
   body: {fontFamily: f.regular, fontSize: 13, lineHeight: 20, color: c.muted},
-  error: {fontFamily: f.regular, fontSize: 13, lineHeight: 20, textAlign: "center", color: palette.danger},
-  retry: {paddingHorizontal: 18, paddingVertical: 10, borderRadius: radius.pill, backgroundColor: c.brown},
+  retry: {minHeight: 48, justifyContent: "center", paddingHorizontal: 18, paddingVertical: 10, borderRadius: radius.pill, backgroundColor: c.brown},
   retryText: {fontFamily: f.bold, fontSize: 13, color: c.white},
 });

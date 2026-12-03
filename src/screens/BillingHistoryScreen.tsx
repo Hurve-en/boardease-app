@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 6,
     paddingHorizontal: 12,
-    minHeight: 36,
+    minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
@@ -499,7 +499,7 @@ const styles = StyleSheet.create({
   noticeTitle: { fontFamily: fonts.semibold, fontSize: 15, color: palette.text },
   secondary: { fontFamily: fonts.regular, fontSize: 13, color: palette.muted, lineHeight: 20 },
   retry: {
-    minHeight: 40,
+    minHeight: 48,
     alignSelf: "flex-start",
     justifyContent: "center",
     paddingHorizontal: 16,

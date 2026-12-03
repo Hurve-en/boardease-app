@@ -1,3 +1,4 @@
+import Notice from "@/components/ui/Notice";
 import { TenantTabBar } from "@/components/navigation/TenantTabBar";
 import { fetchBillingHistory } from "@/features/billing-history/api";
 import {
@@ -329,6 +330,7 @@ export default function PaymentSubmissionScreen() {
         >
           <TextInput
             style={styles.input}
+            accessibilityLabel="Amount paid"
             value={amount}
             onChangeText={setAmount}
             keyboardType="decimal-pad"
@@ -343,6 +345,7 @@ export default function PaymentSubmissionScreen() {
         >
           <TextInput
             style={styles.input}
+            accessibilityLabel="Date paid"
             value={paymentDate}
             onChangeText={setPaymentDate}
             placeholder="YYYY-MM-DD"
@@ -357,6 +360,7 @@ export default function PaymentSubmissionScreen() {
         >
           <TextInput
             style={styles.input}
+            accessibilityLabel="Reference number"
             value={referenceNumber}
             onChangeText={setReferenceNumber}
             placeholder="Enter the transaction reference"
@@ -414,9 +418,7 @@ export default function PaymentSubmissionScreen() {
         </View>
 
         {error ? (
-          <Text accessibilityRole="alert" style={styles.errorText}>
-            {error}
-          </Text>
+          <Notice tone="error" message={error} />
         ) : null}
 
         <Pressable
@@ -601,9 +603,9 @@ const styles = StyleSheet.create({
     color: c.text,
   },
   input: {
-    height: 47,
+    minHeight: 48,
     borderWidth: 1,
-    borderColor: c.border,
+    borderColor: palette.borderInput,
     borderRadius: radius.control,
     paddingHorizontal: 14,
     backgroundColor: c.white,
@@ -658,18 +660,13 @@ const styles = StyleSheet.create({
     color: c.green,
   },
   removeReceipt: {
-    width: 32,
-    height: 40,
+    width: 48,
+    height: 48,
     alignItems: "center",
     justifyContent: "center",
   },
-  errorText: {
-    marginTop: 14,
-    fontFamily: fonts.regular,
-    fontSize: 12,
-    color: c.red,
-  },
   confirmRow: {
+    minHeight: 48,
     marginTop: 20,
     flexDirection: "row",
     alignItems: "center",
@@ -679,7 +676,7 @@ const styles = StyleSheet.create({
     width: 19,
     height: 19,
     borderWidth: 1,
-    borderColor: c.brown,
+    borderColor: palette.borderInput,
     borderRadius: 4,
     alignItems: "center",
     justifyContent: "center",
@@ -725,7 +722,7 @@ const styles = StyleSheet.create({
     color: c.muted,
   },
   secondaryButton: {
-    minHeight: 46,
+    minHeight: 48,
     paddingHorizontal: 18,
     borderWidth: 1,
     borderColor: c.border,
