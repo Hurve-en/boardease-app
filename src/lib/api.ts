@@ -1,6 +1,7 @@
+import { apiBaseUrl } from "@/lib/baseUrl";
 import { supabase } from "./supabase";
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+const BASE_URL = apiBaseUrl();
 
 export async function api<T>(
   path: string,

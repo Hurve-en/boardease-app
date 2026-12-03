@@ -1,9 +1,10 @@
+import { apiBaseUrl } from "@/lib/baseUrl";
 import { getAccessToken } from "@/lib/auth";
 import { parseBillingHistory } from "./model";
 import { BillingHistorySessionError } from "./errors";
 
 export async function fetchBillingHistory(signal: AbortSignal) {
-  const api = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+  const api = apiBaseUrl();
   if (!api)
     throw new Error("Billing history is unavailable. Please try again later.");
   const token = await getAccessToken();

@@ -1,3 +1,4 @@
+import { apiBaseUrl } from "@/lib/baseUrl";
 import { getAccessToken } from "@/lib/auth";
 
 export type AdminAccount = {
@@ -11,7 +12,7 @@ async function requestAdminAccount(
     signal: AbortSignal,
     update?: { name: string }
 ){
-    const base = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+    const base = apiBaseUrl();
     if(!base) throw new Error("Account information in unavailable.");
 
     const token = await getAccessToken();

@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { secureStorage } from "./secureStorage";
 import { createClient } from "@supabase/supabase-js";
 import { Platform } from "react-native";
 
@@ -27,7 +28,7 @@ const webStorage = {
 export const supabase = url && key ? createClient(url, key, {
   auth: {
     storageKey,
-    storage: Platform.OS === "web" ? webStorage : AsyncStorage,
+    storage: Platform.OS === "web" ? webStorage : secureStorage,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,

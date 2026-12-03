@@ -38,6 +38,7 @@ export default function AdminAccountScreen() {
     const savingNameRef = useRef(false);
 
     const [emailDraft, setEmailDraft] = useState<string | null>(null);
+    const [emailPassword, setEmailPassword] = useState("");
     const [emailError, setEmailError] = useState("");
     const [emailBusy, setEmailBusy] = useState(false);
     const [emailMessage, setEmailMessage] = useState("");
@@ -120,8 +121,9 @@ export default function AdminAccountScreen() {
         setEmailMessage("");
 
         try {
-            const result = await requestEmailChange(data.profile.email, emailDraft);
+            const result = await requestEmailChange(data.profile.email, emailDraft, emailPassword);
             setEmailDraft(null);
+            setEmailPassword("");
 
             if (result.confirmed) {
                 setData((current) =>
@@ -277,7 +279,7 @@ export default function AdminAccountScreen() {
                     busy={emailBusy}
                     error={emailError}
                     onSubmit={saveEmail}
-                    onCancel={() => setEmailDraft(null)}
+                    onCancel={() => { setEmailDraft(null); setEmailPassword(""); }}
                     submitLabel={emailBusy ? "Sending…" : "Request email change"}
                     description="Enter your new sign-in email. Check your inboxes for confirmation instructions."
                     >
@@ -293,6 +295,12 @@ export default function AdminAccountScreen() {
                         autoCorrect={false}
                         editable={!emailBusy}
                         />
+                    </View>
+                    <View style={securityStyles.field}>
+                      <Text style={securityStyles.label}>Current password</Text>
+                      <TextInput accessibilityLabel="Current password" style={securityStyles.input}
+                        value={emailPassword} onChangeText={setEmailPassword} secureTextEntry autoCapitalize="none"
+                        autoComplete="current-password" editable={!emailBusy} />
                     </View>
                     </SecurityForm>
                 ) : null}
