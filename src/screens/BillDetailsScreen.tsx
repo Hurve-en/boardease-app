@@ -11,11 +11,6 @@ import {
 import {
   historyColors as c,
 } from "@/features/billing-history/theme";
-import {
-  Inter_400Regular,
-  Inter_700Bold,
-  useFonts,
-} from "@expo-google-fonts/inter";
 import { fonts, palette, radius } from "@/constants/theme";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useLocalSearchParams } from "expo-router";
@@ -40,7 +35,6 @@ function formatDate(value: string) {
 
 export default function BillDetailsScreen() {
   const { billId } = useLocalSearchParams<{ billId: string }>();
-  const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_700Bold });
   const [tenant, setTenant] = useState<BillingHistory["tenant"] | null>(null);
   const [bill, setBill] = useState<HistoryBill | null>(null);
   const [loading, setLoading] = useState(true);
@@ -74,7 +68,7 @@ export default function BillDetailsScreen() {
 
   useRefetchOnFocus(useCallback(() => void load(true), [load]));
 
-  if (!fontsLoaded || loading)
+  if (loading)
     return (
       <SafeAreaView style={s.center}>
         <ActivityIndicator

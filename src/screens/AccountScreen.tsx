@@ -14,11 +14,6 @@ import {
   historyFonts as f,
 } from "@/features/billing-history/theme";
 import { signOut } from "@/lib/auth";
-import {
-  Inter_400Regular,
-  Inter_700Bold,
-  useFonts,
-} from "@expo-google-fonts/inter";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -38,10 +33,6 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function AccountScreen() {
-  const [fontsLoaded, fontError] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
   const [data, setData] = useState<TenantAccount | null>(null);
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
@@ -200,17 +191,6 @@ export default function AccountScreen() {
   const contacts = ownerContacts(data?.owner ?? null);
   const avatar = data ? initials(data.profile.name) : "";
   const disabled = busy || passwordBusy || savingName || emailBusy || draftName !== null || draftPhone !== null;
-
-  if (!fontsLoaded && !fontError)
-    return (
-      <SafeAreaView style={styles.screen}>
-        <ActivityIndicator
-          style={styles.loading}
-          color={c.brown}
-          accessibilityLabel="Loading account"
-        />
-      </SafeAreaView>
-    );
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>

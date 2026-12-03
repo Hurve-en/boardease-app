@@ -15,11 +15,6 @@ import {
   historyColors as c,
   historyFonts as f,
 } from "@/features/billing-history/theme";
-import {
-  Inter_400Regular,
-  Inter_700Bold,
-  useFonts,
-} from "@expo-google-fonts/inter";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -124,10 +119,6 @@ function confirmPayment(message: string, onConfirm: () => void) {
 export default function AdminPaymentsScreen() {
   const { proof } = useLocalSearchParams<{ proof?: string }>();
   const openedProof = useRef<string | undefined>(undefined);
-  const [fontsLoaded, fontError] = useFonts({
-    Inter_400Regular,
-    Inter_700Bold,
-  });
   const [month, setMonth] = useState(currentMonth);
   const [filter, setFilter] = useState<BillStatusFilter>("all");
   const [bills, setBills] = useState<AdminBill[]>([]);
@@ -375,14 +366,6 @@ export default function AdminPaymentsScreen() {
     } finally {
       setSaving(false);
     }
-  }
-
-  if (!fontsLoaded && !fontError) {
-    return (
-      <View style={styles.loading}>
-        <ActivityIndicator accessibilityLabel="Loading payments" />
-      </View>
-    );
   }
 
   // Opened from a notification: show only a spinner until the receipt is ready
