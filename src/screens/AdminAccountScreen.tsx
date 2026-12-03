@@ -328,6 +328,8 @@ export default function AdminAccountScreen() {
                     Your password has been changed.
                     </Text>
                 ) : null}
+                </>
+            ) : null}
 
                 {signOutError ? (
                     <Text accessibilityRole="alert" style={styles.error}>
@@ -342,8 +344,6 @@ export default function AdminAccountScreen() {
                     onPress={handleSignOut}
                     />
                 </View>
-                </>
-            ) : null}
             </ScrollView>
         </KeyboardAvoidingView>
 
